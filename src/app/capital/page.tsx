@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
-import { Wallet, BarChart, Plus, Minus } from 'lucide-react';
+import { Wallet, BarChart, Plus, Minus, BookOpen } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,8 @@ import {
 } from '@/components/ui/dialog';
 import { AddCapitalEntryForm } from '@/components/forms/add-capital-entry-form';
 import type { AddCapitalEntryVariant } from '@/components/forms/add-capital-entry-form';
-import { CapitalEntriesTable, type CapitalEntry } from '@/components/capital/capital-entries-table';
+import type { CapitalEntry } from '@/components/capital/capital-entries-table';
+
 
 const MOCK_DATA = {
   capital: 45206.50,
@@ -105,6 +107,17 @@ export default function CapitalPage() {
                   />
                 </DialogTrigger>
               </div>
+
+               <Link href="/capital/entries" className="col-span-2">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-accent">
+                    <div>
+                        <h3 className="font-semibold text-card-foreground">Capital Entries</h3>
+                        <p className="text-sm text-muted-foreground">Latest transactions first</p>
+                    </div>
+                    <BookOpen className="size-8 text-primary" />
+                </div>
+              </Link>
+
             </div>
           </div>
           <DialogContent className="sm:max-w-[425px]">
@@ -121,15 +134,6 @@ export default function CapitalPage() {
             />
           </DialogContent>
         </Dialog>
-
-        <div className="container mx-auto max-w-sm mt-8">
-            <div className="text-left mb-4">
-                <h2 className="text-xl font-bold text-foreground">Capital Entries</h2>
-                <p className="text-muted-foreground mt-1">Latest transactions first</p>
-            </div>
-            <CapitalEntriesTable data={capitalEntries} />
-        </div>
-
       </main>
       <Footer />
     </div>

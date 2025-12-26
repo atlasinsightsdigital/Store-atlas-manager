@@ -8,15 +8,19 @@ import { usePathname } from 'next/navigation';
 export function Header() {
   const pathname = usePathname();
   const isHomePage = pathname === '/';
+  const isCapitalSubPage = pathname.startsWith('/capital/');
+
+  // Determine the back arrow's link
+  const backLink = isCapitalSubPage ? '/capital' : '/';
 
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">
       <div className="flex items-center gap-2">
         {!isHomePage && (
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/">
+            <Link href={backLink}>
               <ArrowLeft className="size-6 text-foreground" />
-              <span className="sr-only">Back to Home</span>
+              <span className="sr-only">Back</span>
             </Link>
           </Button>
         )}
