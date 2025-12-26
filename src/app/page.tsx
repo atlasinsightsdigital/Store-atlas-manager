@@ -1,6 +1,5 @@
 import { Header } from '@/components/layout/header';
 import { FinancialCard } from '@/components/dashboard/financial-card';
-import { SummaryCard } from '@/components/dashboard/summary-card';
 import { DollarSign, TrendingUp, Percent } from 'lucide-react';
 
 const MOCK_DATA = {
@@ -58,7 +57,6 @@ export default function Home() {
               isPercentage
             />
           </div>
-          <SummaryCard financialData={financialData} />
         </div>
       </main>
     </div>
