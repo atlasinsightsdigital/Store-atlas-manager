@@ -61,7 +61,6 @@ export function CapitalEntriesTable({ data }: CapitalEntriesTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
@@ -70,9 +69,6 @@ export function CapitalEntriesTable({ data }: CapitalEntriesTableProps) {
             <TableBody>
               {paginatedData.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell className="font-medium">
-                    {format(entry.transactionDate, 'MM/dd/yy')}
-                  </TableCell>
                   <TableCell>{entry.type}</TableCell>
                   <TableCell>{entry.source}</TableCell>
                   <TableCell
