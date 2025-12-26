@@ -6,7 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
-import { Package, Truck, PackagePlus, BookOpen } from 'lucide-react';
+import { Package, Truck, PackagePlus, BookOpen, Clock, Banknote } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -17,14 +17,15 @@ import {
 } from '@/components/ui/dialog';
 import { CreateOrderForm } from '@/components/forms/create-order-form';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-const MOCK_DATA = {
-  pendingOrders: 12,
-  inTransit: 5,
-};
+import { MOCK_ORDERS } from '@/lib/mock-data';
 
 export default function OrdersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const pendingOrders = MOCK_ORDERS.filter(o => o.status === 'Pending').length;
+  const inTransit = MOCK_ORDERS.filter(o => o.status === 'Shipped').length;
+  const payoutWaitingCount = MOCK_ORDERS.filter(o => o.payout === 'Pending').length;
+  const payoutWaitingValue = MOCK_ORDERS.filter(o => o.payout === 'Pending').reduce((sum, order) => sum + order.total, 0);
 
   const handleFormSubmit = (data: any) => {
     console.log('Order form data submitted:', data);
@@ -46,15 +47,32 @@ export default function OrdersPage() {
             <div className="grid grid-cols-2 gap-4">
               <StatCard
                 title="Pending"
-                value={MOCK_DATA.pendingOrders.toString()}
+                value={pendingOrders.toString()}
                 subtitle="Orders to fulfill"
                 icon={<Package className="size-6 text-muted-foreground" />}
               />
               <StatCard
                 title="In Transit"
-                value={MOCK_DATA.inTransit.toString()}
+                value={inTransit.toString()}
                 subtitle="Shipped orders"
                 icon={<Truck className="size-6 text-muted-foreground" />}
+              />
+              <StatCard
+                title="Payout Waiting"
+                value={payoutWaitingCount.toString()}
+                subtitle="Orders"
+                icon={<Clock className="size-6 text-muted-foreground" />}
+              />
+               <StatCard
+                title="Payout Waiting"
+                value={
+                  <>
+                    {new Intl.NumberFormat('en-US').format(payoutWaitingValue)}
+                    <span className="text-lg ml-1">MAD</span>
+                  </>
+                }
+                subtitle="Total Value"
+                icon={<Banknote className="size-6 text-muted-foreground" />}
               />
 
               <div className="col-span-1">
