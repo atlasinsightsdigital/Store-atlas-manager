@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -28,8 +28,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { Card, CardContent } from '@/components/ui/card';
-
 
 const formSchema = z.object({
   etsyOrderId: z.string().min(1, 'Etsy Order ID is required.'),
@@ -66,36 +64,12 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
     },
   });
 
-  const { totalPrice, productCost, shippingCost, additionalFees } = useWatch({
-    control: form.control,
-  });
-
-  const estimatedProfit = React.useMemo(() => {
-    const total = totalPrice || 0;
-    const cost = productCost || 0;
-    const shipping = shippingCost || 0;
-    const fees = additionalFees || 0;
-    return total - (cost + shipping + fees);
-  }, [totalPrice, productCost, shippingCost, additionalFees]);
-
   const notesLength = form.watch('notes')?.length ?? 0;
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         
-        <Card className="bg-muted/50">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-foreground">Estimated Profit:</p>
-              <p className="text-xs text-muted-foreground">Profit = Total - (Cost + Shipping + Fees)</p>
-            </div>
-            <p className={cn("text-xl font-bold", estimatedProfit >= 0 ? 'text-green-600' : 'text-red-600')}>
-              {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'MAD' }).format(estimatedProfit)}
-            </p>
-          </CardContent>
-        </Card>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
