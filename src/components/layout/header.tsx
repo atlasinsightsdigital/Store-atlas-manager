@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Settings, Home as HomeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 
@@ -21,7 +21,19 @@ export function Header() {
           </Button>
         )}
       </div>
-      <div className="flex flex-1 items-center justify-end gap-3">
+
+      <div className="flex-1 justify-start">
+        {!isHomePage && (
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/">
+              <HomeIcon className="size-5 text-foreground" />
+              <span className="sr-only">Home</span>
+            </Link>
+          </Button>
+        )}
+      </div>
+      
+      <div className="flex items-center justify-end gap-3">
         <span className="text-sm font-medium text-foreground">
           Jane Doe
         </span>
