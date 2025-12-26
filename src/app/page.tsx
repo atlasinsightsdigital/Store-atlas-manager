@@ -27,7 +27,12 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-4">
              <StatCard
                 title="Capital"
-                value={`${new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)} MAD`}
+                value={
+                  <>
+                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)}
+                    <span className="text-lg ml-1">MAD</span>
+                  </>
+                }
                 subtitle="Current Balance"
                 icon={<Wallet className="size-6 text-muted-foreground" />}
               />

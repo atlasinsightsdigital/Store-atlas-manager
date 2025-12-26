@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 type StatCardProps = {
   icon: ReactNode;
   title: string;
-  value: string;
+  value: ReactNode;
   subtitle: string;
   valueClassName?: string;
 };

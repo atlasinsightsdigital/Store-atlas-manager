@@ -79,13 +79,23 @@ export default function CapitalPage() {
             <div className="grid grid-cols-2 gap-4">
               <StatCard
                 title="Current Capital"
-                value={`${new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)} MAD`}
+                value={
+                  <>
+                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)}
+                    <span className="text-lg ml-1">MAD</span>
+                  </>
+                }
                 subtitle="Available Balance"
                 icon={<Wallet className="size-6 text-muted-foreground" />}
               />
               <StatCard
                 title="Today's P/L"
-                value={`${new Intl.NumberFormat('en-US').format(MOCK_DATA.todaysProfitLoss)} MAD`}
+                value={
+                  <>
+                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.todaysProfitLoss)}
+                    <span className="text-lg ml-1">MAD</span>
+                  </>
+                }
                 subtitle="Since Midnight"
                 icon={<BarChart className="size-6 text-muted-foreground" />}
                 valueClassName={profitLossColor}
