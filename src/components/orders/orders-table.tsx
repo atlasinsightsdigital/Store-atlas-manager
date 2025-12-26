@@ -78,7 +78,6 @@ export function OrdersTable({ data }: OrdersTableProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
-                <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
               </TableRow>
@@ -87,7 +86,6 @@ export function OrdersTable({ data }: OrdersTableProps) {
               {paginatedData.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-medium">{order.orderId}</TableCell>
-                  <TableCell>{format(order.orderDate, 'MM/dd/yy')}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                   </TableCell>
