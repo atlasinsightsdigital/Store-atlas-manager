@@ -27,7 +27,7 @@ export default function CapitalEntriesPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-28">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-32">
         <div className="container mx-auto max-w-4xl">
             <div className="text-left mb-6">
                 <h1 className="text-2xl font-bold text-foreground">Capital Entries</h1>
