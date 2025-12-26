@@ -26,7 +26,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export type Order = {
   id: string;
   orderId: string;
-  customerName: string;
   orderDate: Date;
   total: number;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Canceled';
@@ -79,7 +78,6 @@ export function OrdersTable({ data }: OrdersTableProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
-                <TableHead>Customer</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
@@ -89,7 +87,6 @@ export function OrdersTable({ data }: OrdersTableProps) {
               {paginatedData.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-medium">{order.orderId}</TableCell>
-                  <TableCell>{order.customerName}</TableCell>
                   <TableCell>{format(order.orderDate, 'MM/dd/yy')}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
