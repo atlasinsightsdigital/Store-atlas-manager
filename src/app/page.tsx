@@ -25,7 +25,6 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            {/* Top Row: Stat Cards */}
             <StatCard
               title="Capital"
               value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(MOCK_DATA.capital)}
@@ -39,7 +38,6 @@ export default function Home() {
               icon={<Receipt className="size-6 text-muted-foreground" />}
             />
 
-            {/* Second Row: Action Cards */}
             <Link href="/capital" className="col-span-1">
               <ActionButtonCard
                 title="Manage Capital"
@@ -52,10 +50,7 @@ export default function Home() {
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
-          </div>
 
-          {/* Third Row: Additional Action Cards */}
-          <div className="grid grid-cols-2 gap-4 mt-4">
             <Link href="/capital/entries" className="col-span-1">
                  <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
                     <BookOpen className="size-8 text-primary mb-2" />
@@ -75,7 +70,6 @@ export default function Home() {
                 </div>
             </Link>
           </div>
-
         </div>
       </main>
       <Footer />
