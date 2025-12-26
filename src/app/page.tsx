@@ -34,7 +34,7 @@ export default function Home() {
             <h2 className="text-2xl md:text-3xl font-bold font-headline text-foreground">Your Financial Overview</h2>
             <p className="text-muted-foreground">Here's a snapshot of your capital performance.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <FinancialCard
               title="Total Revenue"
               value={financialData.revenue}
@@ -48,13 +48,6 @@ export default function Home() {
               icon={<TrendingUp />}
               description="After all expenses"
               formatAsCurrency
-            />
-            <FinancialCard
-              title="Profit Margin"
-              value={financialData.margin}
-              icon={<Percent />}
-              description="Profit as % of revenue"
-              isPercentage
             />
           </div>
         </div>
