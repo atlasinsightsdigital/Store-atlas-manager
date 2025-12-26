@@ -29,6 +29,8 @@ import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Order } from '@/components/orders/orders-table';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Info } from 'lucide-react';
 
 
 const formSchema = z.object({
@@ -93,11 +95,22 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
 
   const notesLength = form.watch('notes')?.length ?? 0;
   const isEditing = !!initialData;
+  const isDelivered = initialData?.status === 'Delivered';
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         
+        {isDelivered && (
+          <Alert>
+            <Info className="h-4 w-4" />
+            <AlertTitle>Order Delivered</AlertTitle>
+            <AlertDescription>
+              This order is delivered and can no longer be edited.
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -106,7 +119,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Etsy Order ID *</FormLabel>
                 <FormControl>
-                  <Input placeholder="1234567890" {...field} />
+                  <Input placeholder="1234567890" {...field} disabled={isEditing} />
                 </FormControl>
                 <FormDescription>Unique identifier from Etsy</FormDescription>
                 <FormMessage />
@@ -120,7 +133,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Tracking Number</FormLabel>
                 <FormControl>
-                  <Input placeholder="Optional tracking number" {...field} />
+                  <Input placeholder="Optional tracking number" {...field} disabled={isEditing} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -135,37 +148,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Order Date *</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={'outline'}
-                        className={cn(
-                          'w-full pl-3 text-left font-normal',
-                          !field.value && 'text-muted-foreground'
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, 'MM/dd/yyyy')
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) =>
-                        date > new Date() || date < new Date('2000-01-01')
-                      }
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+                 <Input value={format(field.value, 'MM/dd/yyyy')} disabled />
                  <FormDescription>Date order was placed</FormDescription>
                 <FormMessage />
               </FormItem>
@@ -177,7 +160,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Status *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isDelivered}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a status" />
@@ -204,7 +187,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Order Price (USD) *</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0" {...field} />
+                  <Input type="number" placeholder="0" {...field} disabled={isEditing} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -217,7 +200,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Order Cost (USD)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0" {...field} />
+                  <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -230,7 +213,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Shipping Cost (USD)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0" {...field} />
+                  <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -243,7 +226,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
               <FormItem>
                 <FormLabel>Additional Fees (USD)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0" {...field} />
+                  <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -262,6 +245,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
                   placeholder="Optional notes about this order..."
                   className="resize-none"
                   {...field}
+                  disabled={isDelivered}
                 />
               </FormControl>
               <div className="text-xs text-muted-foreground text-right">
@@ -276,7 +260,9 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit">{isEditing ? 'Save Changes' : 'Create Order'}</Button>
+          {!isDelivered && (
+            <Button type="submit">{isEditing ? 'Save Changes' : 'Create Order'}</Button>
+          )}
         </div>
       </form>
     </Form>
