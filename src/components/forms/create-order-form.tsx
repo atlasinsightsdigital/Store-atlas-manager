@@ -36,7 +36,7 @@ const formSchema = z.object({
     required_error: 'An order date is required.',
   }),
   status: z.string().min(1, 'Status is required.'),
-  totalPrice: z.preprocess((a) => parseFloat(String(a) || '0'), z.number().min(0)),
+  orderPrice: z.preprocess((a) => parseFloat(String(a) || '0'), z.number().min(0)),
   productCost: z.preprocess((a) => parseFloat(String(a) || '0'), z.number().min(0)),
   shippingCost: z.preprocess((a) => parseFloat(String(a) || '0'), z.number().min(0)),
   additionalFees: z.preprocess((a) => parseFloat(String(a) || '0'), z.number().min(0)),
@@ -56,7 +56,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
       trackingNumber: '',
       orderDate: new Date(),
       status: 'Pending',
-      totalPrice: 0,
+      orderPrice: 0,
       productCost: 0,
       shippingCost: 0,
       additionalFees: 0,
@@ -171,10 +171,10 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <FormField
             control={form.control}
-            name="totalPrice"
+            name="orderPrice"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Total Price (MAD) *</FormLabel>
+                <FormLabel>Order Price (MAD) *</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
