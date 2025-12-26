@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { CreateOrderForm } from '@/components/forms/create-order-form';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const MOCK_DATA = {
   pendingOrders: 12,
@@ -74,17 +75,21 @@ export default function OrdersPage() {
               </div>
             </div>
           </div>
-           <DialogContent className="sm:max-w-3xl">
-            <DialogHeader>
-              <DialogTitle>Add New Order</DialogTitle>
-              <DialogDescription>
-                Create a new order from Etsy or manual entry.
-              </DialogDescription>
-            </DialogHeader>
-            <CreateOrderForm 
-              onSubmit={handleFormSubmit}
-              onCancel={() => setIsDialogOpen(false)}
-            />
+          <DialogContent className="sm:max-w-3xl h-screen">
+            <ScrollArea className="h-full">
+              <div className="p-6 pt-0">
+                <DialogHeader>
+                  <DialogTitle>Add New Order</DialogTitle>
+                  <DialogDescription>
+                    Create a new order from Etsy or manual entry.
+                  </DialogDescription>
+                </DialogHeader>
+                <CreateOrderForm 
+                  onSubmit={handleFormSubmit}
+                  onCancel={() => setIsDialogOpen(false)}
+                />
+              </div>
+            </ScrollArea>
           </DialogContent>
         </Dialog>
       </main>
