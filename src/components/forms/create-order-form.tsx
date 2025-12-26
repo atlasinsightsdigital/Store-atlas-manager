@@ -34,7 +34,7 @@ import { Info } from 'lucide-react';
 
 
 const formSchema = z.object({
-  orderId: z.string().min(1, 'Etsy Order ID is required.'),
+  orderId: z.string().min(1, 'Store Order ID is required.'),
   trackingNumber: z.string().optional(),
   orderDate: z.date({
     required_error: 'An order date is required.',
@@ -117,11 +117,11 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             name="orderId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Etsy Order ID *</FormLabel>
+                <FormLabel>Store Order ID *</FormLabel>
                 <FormControl>
                   <Input placeholder="1234567890" {...field} disabled={isEditing} />
                 </FormControl>
-                <FormDescription>Unique identifier from Etsy</FormDescription>
+                <FormDescription>Unique identifier from your store</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

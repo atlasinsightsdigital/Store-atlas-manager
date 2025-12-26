@@ -10,8 +10,8 @@ const fontSans = FontSans({
 })
 
 export const metadata: Metadata = {
-  title: 'Insight Capital',
-  description: 'Manage your capital with AI-powered insights.',
+  title: 'Atlas Manager',
+  description: 'Manage your store with AI-powered insights.',
 };
 
 export default function RootLayout({

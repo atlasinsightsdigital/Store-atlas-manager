@@ -42,7 +42,7 @@ const formSchema = z.object({
 
 const sourceOptions = {
   Deposit: [
-    { value: 'Etsy Payout', label: 'Etsy Payout' },
+    { value: 'Store Payout', label: 'Store Payout' },
     { value: 'Personal Investment', label: 'Personal Investment' },
   ],
   Withdrawal: [

@@ -16,41 +16,41 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-28">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-40">
         <div className="container mx-auto max-w-sm">
           <div className="text-left mb-6">
-            <h1 className="text-2xl font-bold text-foreground">Etsy Manager</h1>
+            <h1 className="text-2xl font-bold text-foreground">Atlas Manager</h1>
             <p className="text-muted-foreground mt-1">
               Here you can monitor your store performance and manage your capital
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <StatCard
-              title="Capital"
-              value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(MOCK_DATA.capital)}
-              subtitle="Current Balance"
-              icon={<Wallet className="size-6 text-muted-foreground" />}
-            />
-            <StatCard
-              title="Total Orders"
-              value={MOCK_DATA.totalOrders.toString()}
-              subtitle="All Time"
-              icon={<Receipt className="size-6 text-muted-foreground" />}
-            />
-            <Link href="/capital">
+             <StatCard
+                title="Capital"
+                value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(MOCK_DATA.capital)}
+                subtitle="Current Balance"
+                icon={<Wallet className="size-6 text-muted-foreground" />}
+              />
+              <StatCard
+                title="Total Orders"
+                value={MOCK_DATA.totalOrders.toString()}
+                subtitle="All Time"
+                icon={<Receipt className="size-6 text-muted-foreground" />}
+              />
+            <Link href="/capital" className="h-[135px]">
               <ActionButtonCard
                 title="Manage Capital"
                 icon={<BarChart className="size-8 text-primary" />}
               />
             </Link>
-            <Link href="/orders">
+            <Link href="/orders" className="h-[135px]">
               <ActionButtonCard
                 title="Manage Orders"
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
-            <Link href="/capital/entries">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-[135px]">
+            <Link href="/capital/entries" className="h-[135px]">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
                     <BookOpen className="size-8 text-primary mb-2" />
                     <div>
                         <h3 className="font-semibold text-card-foreground text-sm">Capital Entries</h3>
@@ -58,8 +58,8 @@ export default function Home() {
                     </div>
                 </div>
             </Link>
-            <Link href="/orders/entries">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-[135px]">
+            <Link href="/orders/entries" className="h-[135px]">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
                     <ShoppingBag className="size-8 text-primary mb-2" />
                     <div>
                         <h3 className="font-semibold text-card-foreground text-sm">Orders report</h3>

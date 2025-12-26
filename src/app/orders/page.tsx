@@ -81,7 +81,7 @@ export default function OrdersPage() {
                 <DialogHeader>
                   <DialogTitle>Add New Order</DialogTitle>
                   <DialogDescription>
-                    Create a new order from Etsy or manual entry.
+                    Create a new order from your store or manual entry.
                   </DialogDescription>
                 </DialogHeader>
                 <CreateOrderForm 
