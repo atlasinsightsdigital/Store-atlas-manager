@@ -185,7 +185,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             name="orderPrice"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Order Price (USD) *</FormLabel>
+                <FormLabel>Order Price (MAD) *</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} disabled={isEditing} />
                 </FormControl>
@@ -198,7 +198,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             name="orderCost"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Order Cost (USD)</FormLabel>
+                <FormLabel>Order Cost (MAD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>
@@ -211,7 +211,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             name="shippingCost"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Shipping Cost (USD)</FormLabel>
+                <FormLabel>Shipping Cost (MAD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>
@@ -224,7 +224,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
             name="additionalFees"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Additional Fees (USD)</FormLabel>
+                <FormLabel>Additional Fees (MAD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} disabled={isDelivered} />
                 </FormControl>

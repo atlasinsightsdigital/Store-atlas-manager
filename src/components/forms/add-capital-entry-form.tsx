@@ -162,7 +162,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
             name="amount"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Amount (USD) *</FormLabel>
+                <FormLabel>Amount (MAD) *</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>

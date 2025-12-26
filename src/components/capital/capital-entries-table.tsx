@@ -78,10 +78,7 @@ export function CapitalEntriesTable({ data }: CapitalEntriesTableProps) {
                     )}
                   >
                     {entry.type === 'Deposit' ? '+' : '-'}
-                    {new Intl.NumberFormat('en-US', {
-                      style: 'currency',
-                      currency: 'USD',
-                    }).format(entry.amount)}
+                    {`${new Intl.NumberFormat('en-US').format(entry.amount)} MAD`}
                   </TableCell>
                 </TableRow>
               ))}

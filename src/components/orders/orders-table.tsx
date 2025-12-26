@@ -112,10 +112,7 @@ export function OrdersTable({ data, onRowClick }: OrdersTableProps) {
                     <Badge variant={getPayoutStatusVariant(order.payout)}>{order.payout}</Badge>
                   </TableCell>
                   <TableCell className="text-right font-semibold">
-                    {new Intl.NumberFormat('en-US', {
-                      style: 'currency',
-                      currency: 'USD',
-                    }).format(order.total)}
+                    {`${new Intl.NumberFormat('en-US').format(order.total)} MAD`}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" className="h-8 w-8">

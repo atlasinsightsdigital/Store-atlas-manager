@@ -67,7 +67,7 @@ export default function CapitalPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
-      <main className="flex-1 flex flex-col items-center justify-center p-4 pt-20 pb-28">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-28">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <div className="container mx-auto max-w-sm">
             <div className="text-left mb-6">
@@ -79,13 +79,13 @@ export default function CapitalPage() {
             <div className="grid grid-cols-2 gap-4">
               <StatCard
                 title="Current Capital"
-                value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(MOCK_DATA.capital)}
+                value={`${new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)} MAD`}
                 subtitle="Available Balance"
                 icon={<Wallet className="size-6 text-muted-foreground" />}
               />
               <StatCard
                 title="Today's P/L"
-                value={new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(MOCK_DATA.todaysProfitLoss)}
+                value={`${new Intl.NumberFormat('en-US').format(MOCK_DATA.todaysProfitLoss)} MAD`}
                 subtitle="Since Midnight"
                 icon={<BarChart className="size-6 text-muted-foreground" />}
                 valueClassName={profitLossColor}
