@@ -12,7 +12,7 @@ type StatCardProps = {
 
 export function StatCard({ icon, title, value, subtitle, valueClassName }: StatCardProps) {
   return (
-    <Card className="shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl w-full h-full">
+    <Card className="shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl w-full h-[135px]">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         {icon}

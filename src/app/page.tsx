@@ -37,22 +37,20 @@ export default function Home() {
               subtitle="All Time"
               icon={<Receipt className="size-6 text-muted-foreground" />}
             />
-
-            <Link href="/capital" className="col-span-1">
+            <Link href="/capital">
               <ActionButtonCard
                 title="Manage Capital"
                 icon={<BarChart className="size-8 text-primary" />}
               />
             </Link>
-            <Link href="/orders" className="col-span-1">
+            <Link href="/orders">
               <ActionButtonCard
                 title="Manage Orders"
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
-
-            <Link href="/capital/entries" className="col-span-1">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
+            <Link href="/capital/entries">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-[135px]">
                     <BookOpen className="size-8 text-primary mb-2" />
                     <div>
                         <h3 className="font-semibold text-card-foreground text-sm">Capital Entries</h3>
@@ -60,8 +58,8 @@ export default function Home() {
                     </div>
                 </div>
             </Link>
-            <Link href="/orders/entries" className="col-span-1">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
+            <Link href="/orders/entries">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-[135px]">
                     <ShoppingBag className="size-8 text-primary mb-2" />
                     <div>
                         <h3 className="font-semibold text-card-foreground text-sm">Orders report</h3>
