@@ -1,13 +1,28 @@
-import { Banknote } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export function Header() {
   return (
-    <header className="py-4 border-b bg-card/50 sticky top-0 backdrop-blur-lg z-10">
-      <div className="container mx-auto flex items-center gap-2 max-w-5xl">
-        <Banknote className="h-6 w-6 text-primary" />
-        <h1 className="text-xl font-bold font-headline text-foreground">
-          Insight Capital
-        </h1>
+    <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/">
+            <ArrowLeft className="size-6 text-foreground" />
+            <span className="sr-only">Back to Home</span>
+          </Link>
+        </Button>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-foreground">
+          Jane Doe
+        </span>
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/settings">
+            <Settings className="size-5 text-foreground" />
+            <span className="sr-only">Settings</span>
+          </Link>
+        </Button>
       </div>
     </header>
   );
