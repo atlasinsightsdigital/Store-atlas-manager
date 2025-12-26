@@ -69,7 +69,7 @@ export default function Home() {
                  <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
                     <ShoppingBag className="size-8 text-primary mb-2" />
                     <div>
-                        <h3 className="font-semibold text-card-foreground text-sm">Manage Orders</h3>
+                        <h3 className="font-semibold text-card-foreground text-sm">Orders report</h3>
                         <p className="text-xs text-muted-foreground">Edit costs and status</p>
                     </div>
                 </div>
