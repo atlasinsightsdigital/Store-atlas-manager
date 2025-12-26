@@ -52,28 +52,30 @@ export default function Home() {
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
-
-            {/* Third Row: New Action Cards */}
-            <Link href="/capital/entries" className="col-span-2 mt-4">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-accent">
-                    <div>
-                        <h3 className="font-semibold text-card-foreground">Capital Entries</h3>
-                        <p className="text-sm text-muted-foreground">View all transactions</p>
-                    </div>
-                    <BookOpen className="size-8 text-primary" />
-                </div>
-            </Link>
-            <Link href="/orders/entries" className="col-span-2 mt-4">
-                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-accent">
-                    <div>
-                        <h3 className="font-semibold text-card-foreground">Manage Orders</h3>
-                        <p className="text-sm text-muted-foreground">Edit costs and status</p>
-                    </div>
-                    <ShoppingBag className="size-8 text-primary" />
-                </div>
-            </Link>
-
           </div>
+
+          {/* Third Row: Additional Action Cards */}
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            <Link href="/capital/entries" className="col-span-1">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
+                    <BookOpen className="size-8 text-primary mb-2" />
+                    <div>
+                        <h3 className="font-semibold text-card-foreground text-sm">Capital Entries</h3>
+                        <p className="text-xs text-muted-foreground">View all transactions</p>
+                    </div>
+                </div>
+            </Link>
+            <Link href="/orders/entries" className="col-span-1">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
+                    <ShoppingBag className="size-8 text-primary mb-2" />
+                    <div>
+                        <h3 className="font-semibold text-card-foreground text-sm">Manage Orders</h3>
+                        <p className="text-xs text-muted-foreground">Edit costs and status</p>
+                    </div>
+                </div>
+            </Link>
+          </div>
+
         </div>
       </main>
       <Footer />
