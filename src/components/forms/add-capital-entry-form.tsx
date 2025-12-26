@@ -29,7 +29,6 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
-  type: z.enum(['Deposit', 'Withdrawal']),
   source: z.string().min(1, 'Source is required.'),
   transactionDate: z.date({
     required_error: 'A transaction date is required.',
@@ -65,7 +64,6 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: variant,
       source: sourceOptions[variant][0].value,
       transactionDate: new Date(),
       amount: 0,
@@ -75,7 +73,6 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
 
   React.useEffect(() => {
     form.reset({
-      type: variant,
       source: sourceOptions[variant][0].value,
       transactionDate: new Date(),
       amount: 0,
@@ -164,7 +161,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
             control={form.control}
             name="amount"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="flex flex-col">
                 <FormLabel>Amount (USD) *</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
