@@ -14,7 +14,8 @@ import {
   DialogDescription,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { AddCapitalEntryForm, AddCapitalEntryType } from '@/components/forms/add-capital-entry-form';
+import { AddCapitalEntryForm } from '@/components/forms/add-capital-entry-form';
+import type { AddCapitalEntryVariant } from '@/components/forms/add-capital-entry-form';
 
 const MOCK_DATA = {
   capital: 45206.50,
@@ -23,12 +24,12 @@ const MOCK_DATA = {
 
 export default function CapitalPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [dialogType, setDialogType] = useState<AddCapitalEntryType>('Deposit');
+  const [dialogVariant, setDialogVariant] = useState<AddCapitalEntryVariant>('Deposit');
 
   const profitLossColor = MOCK_DATA.todaysProfitLoss >= 0 ? 'text-green-600' : 'text-red-600';
 
-  const handleOpenDialog = (type: AddCapitalEntryType) => {
-    setDialogType(type);
+  const handleOpenDialog = (variant: AddCapitalEntryVariant) => {
+    setDialogVariant(variant);
     setIsDialogOpen(true);
   };
 
@@ -88,11 +89,11 @@ export default function CapitalPage() {
             <DialogHeader>
               <DialogTitle>Add Capital Entry</DialogTitle>
               <DialogDescription>
-                Record a new capital deposit or withdrawal.
+                Record a new {dialogVariant === 'Deposit' ? 'income' : 'expense'}.
               </DialogDescription>
             </DialogHeader>
             <AddCapitalEntryForm 
-              defaultType={dialogType} 
+              variant={dialogVariant} 
               onSubmit={handleFormSubmit}
               onCancel={() => setIsDialogOpen(false)}
             />

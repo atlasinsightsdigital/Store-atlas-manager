@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -41,20 +41,34 @@ const formSchema = z.object({
   notes: z.string().max(500, 'Notes cannot exceed 500 characters.').optional(),
 });
 
-export type AddCapitalEntryType = 'Deposit' | 'Withdrawal';
+const sourceOptions = {
+  Deposit: [
+    { value: 'Etsy Payout', label: 'Etsy Payout' },
+    { value: 'Personal Investment', label: 'Personal Investment' },
+  ],
+  Withdrawal: [
+    { value: 'Material Costs', label: 'Material Costs' },
+    { value: 'Shipping Fees', label: 'Shipping Fees' },
+    { value: 'Marketing', label: 'Marketing' },
+    { value: 'Other', label: 'Other' },
+  ],
+};
+
+
+export type AddCapitalEntryVariant = 'Deposit' | 'Withdrawal';
 
 type AddCapitalEntryFormProps = {
-  defaultType?: AddCapitalEntryType;
+  variant?: AddCapitalEntryVariant;
   onSubmit: (data: z.infer<typeof formSchema>) => void;
   onCancel: () => void;
 };
 
-export function AddCapitalEntryForm({ defaultType = 'Deposit', onSubmit, onCancel }: AddCapitalEntryFormProps) {
+export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }: AddCapitalEntryFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      type: defaultType,
-      source: 'Etsy Payout',
+      type: variant,
+      source: sourceOptions[variant][0].value,
       transactionDate: new Date(),
       amount: 0,
       notes: '',
@@ -62,59 +76,49 @@ export function AddCapitalEntryForm({ defaultType = 'Deposit', onSubmit, onCance
   });
 
   React.useEffect(() => {
-    form.reset({ ...form.getValues(), type: defaultType });
-  }, [defaultType, form]);
+    form.reset({
+      type: variant,
+      source: sourceOptions[variant][0].value,
+      transactionDate: new Date(),
+      amount: 0,
+      notes: '',
+    });
+  }, [variant, form]);
 
   const notesLength = form.watch('notes')?.length ?? 0;
+  const currentSourceOptions = sourceOptions[variant];
+  
+  const handleFormSubmit = (data: z.infer<typeof formSchema>) => {
+    onSubmit({ ...data, type: variant });
+  };
+
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="grid gap-4 py-4">
         <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="type"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Type *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a type" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="Deposit">Deposit</SelectItem>
-                    <SelectItem value="Withdrawal">Withdrawal</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="source"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Source *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a source" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="Etsy Payout">Etsy Payout</SelectItem>
-                    <SelectItem value="Personal Investment">Personal Investment</SelectItem>
-                    <SelectItem value="Loan">Loan</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="source"
+              render={({ field }) => (
+                <FormItem className="col-span-2">
+                  <FormLabel>Source *</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a source" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {currentSourceOptions.map(option => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <FormField
