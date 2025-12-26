@@ -4,7 +4,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
-import { Wallet, Receipt, BarChart, ShoppingBag } from 'lucide-react';
+import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
 const MOCK_DATA = {
@@ -39,7 +39,7 @@ export default function Home() {
               icon={<Receipt className="size-6 text-muted-foreground" />}
             />
 
-            {/* Bottom Row: Action Cards */}
+            {/* Second Row: Action Cards */}
             <Link href="/capital" className="col-span-1">
               <ActionButtonCard
                 title="Manage Capital"
@@ -52,6 +52,27 @@ export default function Home() {
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
+
+            {/* Third Row: New Action Cards */}
+            <Link href="/capital/entries" className="col-span-2 mt-4">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-accent">
+                    <div>
+                        <h3 className="font-semibold text-card-foreground">Capital Entries</h3>
+                        <p className="text-sm text-muted-foreground">View all transactions</p>
+                    </div>
+                    <BookOpen className="size-8 text-primary" />
+                </div>
+            </Link>
+            <Link href="/orders/entries" className="col-span-2 mt-4">
+                 <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-accent">
+                    <div>
+                        <h3 className="font-semibold text-card-foreground">Manage Orders</h3>
+                        <p className="text-sm text-muted-foreground">Edit costs and status</p>
+                    </div>
+                    <ShoppingBag className="size-8 text-primary" />
+                </div>
+            </Link>
+
           </div>
         </div>
       </main>
