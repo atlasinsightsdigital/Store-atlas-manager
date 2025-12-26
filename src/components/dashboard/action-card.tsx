@@ -10,7 +10,7 @@ type ActionCardProps = {
 
 export function ActionCard({ icon, title, description, children }: ActionCardProps) {
   return (
-    <Card className="shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl w-full">
+    <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-2xl w-full">
       <CardHeader className="flex flex-row items-start gap-4 space-y-0">
         <div className="p-3 bg-primary/10 rounded-full">
             {icon}
