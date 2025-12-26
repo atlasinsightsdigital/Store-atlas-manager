@@ -37,7 +37,7 @@ const MOCK_CAPITAL_ENTRIES: CapitalEntry[] = [
     { id: '9', transactionDate: new Date('2024-07-12'), type: 'Deposit', source: 'Personal Investment', amount: 1000.00 },
     { id: '10', transactionDate: new Date('2024-07-11'), type: 'Withdrawal', source: 'Other', amount: 50.00 },
     { id: '11', transactionDate: new Date('2024-07-10'), type: 'Deposit', source: 'Etsy Payout', amount: 850.45 },
-    { id: '12', transactionDate: new Date('2024-07-09'), type_: 'Withdrawal', source: 'Other', amount: 200.00 },
+    { id: '12', transactionDate: new Date('2024-07-09'), type: 'Withdrawal', source: 'Other', amount: 200.00 },
 ].sort((a, b) => b.transactionDate.getTime() - a.transactionDate.getTime());
 
 
@@ -67,7 +67,7 @@ export default function CapitalPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
-      <main className="flex-1 flex flex-col items-center justify-center p-4 pt-20 pb-20">
+      <main className="flex-1 flex flex-col items-center justify-center p-4 pt-20 pb-28">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <div className="container mx-auto max-w-sm">
             <div className="text-left mb-6">

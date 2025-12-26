@@ -34,7 +34,7 @@ export default function OrdersPage() {
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
-      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-20">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 pt-20 pb-28">
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <div className="container mx-auto max-w-sm">
             <div className="text-left mb-6">
