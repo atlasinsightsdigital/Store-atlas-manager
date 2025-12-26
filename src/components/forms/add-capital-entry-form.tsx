@@ -47,9 +47,7 @@ const sourceOptions = {
     { value: 'Personal Investment', label: 'Personal Investment' },
   ],
   Withdrawal: [
-    { value: 'Material Costs', label: 'Material Costs' },
-    { value: 'Shipping Fees', label: 'Shipping Fees' },
-    { value: 'Marketing', label: 'Marketing' },
+    { value: 'Loan', label: 'Loan' },
     { value: 'Other', label: 'Other' },
   ],
 };
