@@ -1,6 +1,7 @@
 'use client';
 
 import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
 import { Wallet, Receipt, BarChart, ShoppingBag } from 'lucide-react';
@@ -17,6 +18,12 @@ export default function Home() {
       <Header />
       <main className="flex-1 p-4 sm:p-6 md:p-8">
         <div className="container mx-auto max-w-sm">
+          <div className="text-left mb-6">
+            <h1 className="text-2xl font-bold text-foreground">Etsy Manager</h1>
+            <p className="text-muted-foreground mt-1">
+              Here you can monitor your store performance and manage your capital
+            </p>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             {/* Top Row: Stat Cards */}
             <StatCard
@@ -48,6 +55,7 @@ export default function Home() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

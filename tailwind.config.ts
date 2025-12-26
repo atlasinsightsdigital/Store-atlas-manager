@@ -10,6 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        sans: ["var(--font-sans)", "sans-serif"],
         body: ['Roboto', 'sans-serif'],
         headline: ['Roboto', 'sans-serif'],
         code: ['monospace'],

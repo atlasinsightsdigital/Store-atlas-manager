@@ -1,19 +1,25 @@
 import Link from 'next/link';
 import { ArrowLeft, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { usePathname } from 'next/navigation';
 
 export function Header() {
+  const pathname = usePathname();
+  const isHomePage = pathname === '/';
+
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/">
-            <ArrowLeft className="size-6 text-foreground" />
-            <span className="sr-only">Back to Home</span>
-          </Link>
-        </Button>
+        {!isHomePage && (
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/">
+              <ArrowLeft className="size-6 text-foreground" />
+              <span className="sr-only">Back to Home</span>
+            </Link>
+          </Button>
+        )}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-1 items-center justify-end gap-3">
         <span className="text-sm font-medium text-foreground">
           Jane Doe
         </span>
