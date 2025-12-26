@@ -6,11 +6,11 @@ import { Footer } from '@/components/layout/footer';
 import { OrdersTable, type Order } from '@/components/orders/orders-table';
 
 const MOCK_ORDERS: Order[] = [
-  { id: '1', orderId: '123456789', orderDate: new Date('2024-07-28'), total: 75.50, status: 'Shipped' },
-  { id: '2', orderId: '987654321', orderDate: new Date('2024-07-27'), total: 120.00, status: 'Pending' },
-  { id: '3', orderId: '555555555', orderDate: new Date('2024-07-26'), total: 45.00, status: 'Delivered' },
-  { id: '4', orderId: '111222333', orderDate: new Date('2024-07-25'), total: 250.00, status: 'Pending' },
-  { id: '5', orderId: '444555666', orderDate: new Date('2024-07-24'), total: 88.25, status: 'Shipped' },
+  { id: '1', orderId: '123456789', orderDate: new Date('2024-07-28'), total: 75.50, status: 'Shipped', payout: 'Received' },
+  { id: '2', orderId: '987654321', orderDate: new Date('2024-07-27'), total: 120.00, status: 'Pending', payout: 'Pending' },
+  { id: '3', orderId: '555555555', orderDate: new Date('2024-07-26'), total: 45.00, status: 'Delivered', payout: 'Received' },
+  { id: '4', orderId: '111222333', orderDate: new Date('2024-07-25'), total: 250.00, status: 'Pending', payout: 'Pending' },
+  { id: '5', orderId: '444555666', orderDate: new Date('2024-07-24'), total: 88.25, status: 'Shipped', payout: 'Received' },
 ].sort((a, b) => b.orderDate.getTime() - a.orderDate.getTime());
 
 

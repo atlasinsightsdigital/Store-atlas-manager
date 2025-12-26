@@ -29,6 +29,7 @@ export type Order = {
   orderDate: Date;
   total: number;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Canceled';
+  payout: 'Received' | 'Pending';
 };
 
 type OrdersTableProps = {
@@ -67,6 +68,17 @@ export function OrdersTable({ data }: OrdersTableProps) {
     }
   };
 
+  const getPayoutStatusVariant = (status: Order['payout']) => {
+    switch (status) {
+      case 'Received':
+        return 'default';
+      case 'Pending':
+        return 'secondary';
+      default:
+        return 'default';
+    }
+  };
+
   const pageCount = Math.ceil(data.length / rowsPerPage);
   const paginatedData = data.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
 
@@ -79,6 +91,7 @@ export function OrdersTable({ data }: OrdersTableProps) {
               <TableRow>
                 <TableHead>Order ID</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Payout</TableHead>
                 <TableHead className="text-right">Total</TableHead>
               </TableRow>
             </TableHeader>
@@ -88,6 +101,9 @@ export function OrdersTable({ data }: OrdersTableProps) {
                   <TableCell className="font-medium">{order.orderId}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={getPayoutStatusVariant(order.payout)}>{order.payout}</Badge>
                   </TableCell>
                   <TableCell className="text-right font-semibold">
                     {new Intl.NumberFormat('en-US', {
