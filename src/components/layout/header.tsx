@@ -9,9 +9,16 @@ export function Header() {
   const pathname = usePathname();
   const isHomePage = pathname === '/';
   const isCapitalSubPage = pathname.startsWith('/capital/');
+  const isOrdersSubPage = pathname.startsWith('/orders/');
 
   // Determine the back arrow's link
-  const backLink = isCapitalSubPage ? '/capital' : '/';
+  let backLink = '/';
+  if (isCapitalSubPage) {
+    backLink = '/capital';
+  } else if (isOrdersSubPage) {
+    backLink = '/orders';
+  }
+
 
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">

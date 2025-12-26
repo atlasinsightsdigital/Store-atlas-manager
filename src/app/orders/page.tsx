@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
-import { Package, Truck, PackagePlus, Archive } from 'lucide-react';
+import { Package, Truck, PackagePlus, BookOpen } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -66,12 +67,12 @@ export default function OrdersPage() {
                   </div>
                 </DialogTrigger>
               </div>
-              <div className="col-span-1">
+              <Link href="/orders/entries" className="col-span-1">
                  <ActionButtonCard
-                    title="View Archive"
-                    icon={<Archive className="size-8 text-primary" />}
+                    title="Manage Orders"
+                    icon={<BookOpen className="size-8 text-primary" />}
                   />
-              </div>
+              </Link>
             </div>
           </div>
           <DialogContent className="sm:max-w-3xl h-screen">
