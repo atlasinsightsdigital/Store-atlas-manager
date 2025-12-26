@@ -19,9 +19,8 @@ import {
 } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Edit } from 'lucide-react';
 
 export type Order = {
   id: string;
@@ -30,13 +29,19 @@ export type Order = {
   total: number;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Canceled';
   payout: 'Received' | 'Pending';
+  orderPrice: number;
+  orderCost: number;
+  shippingCost: number;
+  additionalFees: number;
+  notes?: string;
 };
 
 type OrdersTableProps = {
   data: Order[];
+  onRowClick?: (order: Order) => void;
 };
 
-export function OrdersTable({ data }: OrdersTableProps) {
+export function OrdersTable({ data, onRowClick }: OrdersTableProps) {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -93,11 +98,12 @@ export function OrdersTable({ data }: OrdersTableProps) {
                 <TableHead>Status</TableHead>
                 <TableHead>Payout</TableHead>
                 <TableHead className="text-right">Total</TableHead>
+                <TableHead className="w-[50px] text-right">Edit</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginatedData.map((order) => (
-                <TableRow key={order.id}>
+                <TableRow key={order.id} onClick={() => onRowClick?.(order)} className={cn(onRowClick && 'cursor-pointer')}>
                   <TableCell className="font-medium">{order.orderId}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
@@ -110,6 +116,11 @@ export function OrdersTable({ data }: OrdersTableProps) {
                       style: 'currency',
                       currency: 'USD',
                     }).format(order.total)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Edit className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

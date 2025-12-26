@@ -28,9 +28,11 @@ import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import type { Order } from '@/components/orders/orders-table';
+
 
 const formSchema = z.object({
-  etsyOrderId: z.string().min(1, 'Etsy Order ID is required.'),
+  orderId: z.string().min(1, 'Etsy Order ID is required.'),
   trackingNumber: z.string().optional(),
   orderDate: z.date({
     required_error: 'An order date is required.',
@@ -46,13 +48,17 @@ const formSchema = z.object({
 type CreateOrderFormProps = {
   onSubmit: (data: z.infer<typeof formSchema>) => void;
   onCancel: () => void;
+  initialData?: Order | null;
 };
 
-export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
+export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrderFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      etsyOrderId: '',
+    defaultValues: initialData ? {
+      ...initialData,
+      orderId: initialData.orderId,
+    } : {
+      orderId: '',
       trackingNumber: '',
       orderDate: new Date(),
       status: 'Pending',
@@ -64,7 +70,29 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
     },
   });
 
+  React.useEffect(() => {
+    if (initialData) {
+      form.reset({
+        ...initialData,
+        orderId: initialData.orderId,
+      });
+    } else {
+        form.reset({
+            orderId: '',
+            trackingNumber: '',
+            orderDate: new Date(),
+            status: 'Pending',
+            orderPrice: 0,
+            orderCost: 0,
+            shippingCost: 0,
+            additionalFees: 0,
+            notes: '',
+        })
+    }
+  }, [initialData, form]);
+
   const notesLength = form.watch('notes')?.length ?? 0;
+  const isEditing = !!initialData;
 
   return (
     <Form {...form}>
@@ -73,7 +101,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
-            name="etsyOrderId"
+            name="orderId"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Etsy Order ID *</FormLabel>
@@ -174,7 +202,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
             name="orderPrice"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Order Price (MAD) *</FormLabel>
+                <FormLabel>Order Price (USD) *</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
@@ -187,7 +215,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
             name="orderCost"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Order Cost (MAD)</FormLabel>
+                <FormLabel>Order Cost (USD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
@@ -200,7 +228,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
             name="shippingCost"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Shipping Cost (MAD)</FormLabel>
+                <FormLabel>Shipping Cost (USD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
@@ -213,7 +241,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
             name="additionalFees"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Additional Fees (MAD)</FormLabel>
+                <FormLabel>Additional Fees (USD)</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
@@ -248,7 +276,7 @@ export function CreateOrderForm({ onSubmit, onCancel }: CreateOrderFormProps) {
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit">Create Order</Button>
+          <Button type="submit">{isEditing ? 'Save Changes' : 'Create Order'}</Button>
         </div>
       </form>
     </Form>
