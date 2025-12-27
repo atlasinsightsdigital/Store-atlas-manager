@@ -97,7 +97,7 @@ service cloud.firestore {
      */
     match /orders/{orderId} {
       allow get, delete: if isOwnerOfExistingResource() || isAdmin();
-      allow list: if (isSignedIn() && request.query.where.get('createdBy', ['=='], request.auth.uid)[0] != null) || isAdmin();
+      allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
       allow create: if isCreatingOwnResource();
       allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
     }
@@ -107,7 +107,7 @@ service cloud.firestore {
      */
     match /capital/{capitalId} {
       allow get, delete: if isOwnerOfExistingResource() || isAdmin();
-      allow list: if (isSignedIn() && request.query.where.get('createdBy', ['=='], request.auth.uid)[0] != null) || isAdmin();
+      allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
       allow create: if isCreatingOwnResource();
       allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['createdBy']);
     }
