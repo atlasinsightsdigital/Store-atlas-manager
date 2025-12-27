@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Settings, Home as HomeIcon } from 'lucide-react';
+import { ArrowLeft, Settings, Home as HomeIcon, Database } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import {
@@ -33,11 +33,10 @@ export function Header() {
   return (
     <header className={cn(
         "sticky top-0 z-10 flex h-14 items-center border-b bg-card/80 px-4 backdrop-blur-md shadow-sm",
-        isHomePage ? "justify-between" : "justify-between"
+        "justify-between"
     )}>
       <div className={cn(
-        "flex items-center gap-2",
-        isHomePage ? "justify-start" : "w-1/3 justify-start"
+        "flex items-center gap-2 justify-start",
       )}>
         {isHomePage ? (
            <Image src="/medias/logo.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
@@ -60,15 +59,20 @@ export function Header() {
       </div>
 
       {!isHomePage && (
-        <div className="flex w-1/3 items-center justify-center">
+        <div className="flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
            <Image src="/medias/logo.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
         </div>
       )}
       
       <div className={cn(
         "flex items-center justify-end gap-3",
-        isHomePage ? "" : "w-1/3"
       )}>
+        <Link href="/seed-data">
+            <Button variant="ghost" size="icon">
+                <Database className="size-5 text-foreground" />
+                <span className="sr-only">Seed Data</span>
+            </Button>
+        </Link>
         <span className="hidden sm:inline text-sm font-medium text-foreground">
           Jane Doe
         </span>
