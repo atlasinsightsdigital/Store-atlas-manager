@@ -1,18 +1,60 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
 import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import { collection } from 'firebase/firestore';
+import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
+import type { Order } from '@/components/orders/orders-table';
+import type { CapitalEntry } from '@/components/capital/capital-entries-table';
 
-const MOCK_DATA = {
-  capital: 45206.50,
-  totalOrders: 125,
-};
 
 export default function Home() {
+
+  const { isUserLoading, user } = useUser();
+  const firestore = useFirestore();
+
+  const ordersQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'orders');
+  }, [firestore, user]);
+
+  const capitalQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'capital');
+  }, [firestore, user]);
+
+  const { data: orders, isLoading: areOrdersLoading } = useCollection<Order>(ordersQuery);
+  const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
+
+  const totalCapital = useMemo(() => {
+    if (!capitalEntries) return 0;
+    return capitalEntries.reduce((acc, entry) => {
+      if (entry.type === 'Deposit') {
+        return acc + entry.amount;
+      }
+      return acc - entry.amount;
+    }, 0);
+  }, [capitalEntries]);
+
+  const totalOrders = useMemo(() => orders?.length ?? 0, [orders]);
+  
+  if (isUserLoading || areOrdersLoading || isCapitalLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background font-body">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <p>Loading dashboard...</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
       <Header />
@@ -29,7 +71,7 @@ export default function Home() {
                 title="Capital"
                 value={
                   <>
-                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)}
+                    {new Intl.NumberFormat('en-US').format(totalCapital)}
                     <span className="text-lg ml-1">MAD</span>
                   </>
                 }
@@ -38,7 +80,7 @@ export default function Home() {
               />
               <StatCard
                 title="Total Orders"
-                value={MOCK_DATA.totalOrders.toString()}
+                value={totalOrders.toString()}
                 subtitle="All Time"
                 icon={<Receipt className="size-6 text-muted-foreground" />}
               />

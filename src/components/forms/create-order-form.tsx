@@ -23,9 +23,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Order } from '@/components/orders/orders-table';
@@ -34,7 +31,7 @@ import { Info } from 'lucide-react';
 
 
 const formSchema = z.object({
-  orderId: z.string().min(1, 'Store Order ID is required.'),
+  storeOrderId: z.string().min(1, 'Store Order ID is required.'),
   trackingNumber: z.string().optional(),
   orderDate: z.date({
     required_error: 'An order date is required.',
@@ -54,13 +51,14 @@ type CreateOrderFormProps = {
 };
 
 export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrderFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: initialData ? {
-      ...initialData,
-      orderId: initialData.orderId,
-    } : {
-      orderId: '',
+  
+  const getInitialValues = () => {
+    if (initialData) {
+      const orderDate = initialData.orderDate instanceof Date ? initialData.orderDate : initialData.orderDate.toDate();
+      return { ...initialData, orderId: initialData.storeOrderId, orderDate };
+    }
+    return {
+      storeOrderId: '',
       trackingNumber: '',
       orderDate: new Date(),
       status: 'Pending',
@@ -69,28 +67,16 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
       shippingCost: 0,
       additionalFees: 0,
       notes: '',
-    },
+    };
+  }
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: getInitialValues(),
   });
 
   React.useEffect(() => {
-    if (initialData) {
-      form.reset({
-        ...initialData,
-        orderId: initialData.orderId,
-      });
-    } else {
-        form.reset({
-            orderId: '',
-            trackingNumber: '',
-            orderDate: new Date(),
-            status: 'Pending',
-            orderPrice: 0,
-            orderCost: 0,
-            shippingCost: 0,
-            additionalFees: 0,
-            notes: '',
-        })
-    }
+    form.reset(getInitialValues());
   }, [initialData, form]);
 
   const notesLength = form.watch('notes')?.length ?? 0;
@@ -114,7 +100,7 @@ export function CreateOrderForm({ onSubmit, onCancel, initialData }: CreateOrder
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
-            name="orderId"
+            name="storeOrderId"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Store Order ID *</FormLabel>

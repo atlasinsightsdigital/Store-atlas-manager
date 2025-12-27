@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { collection } from 'firebase/firestore';
+import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -17,20 +19,52 @@ import {
 } from '@/components/ui/dialog';
 import { CreateOrderForm } from '@/components/forms/create-order-form';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MOCK_ORDERS } from '@/lib/mock-data';
+import { createOrder } from '@/firebase/services/orders';
+import type { Order } from '@/components/orders/orders-table';
+
 
 export default function OrdersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { isUserLoading, user } = useUser();
+  const firestore = useFirestore();
 
-  const pendingOrders = MOCK_ORDERS.filter(o => o.status === 'Pending').length;
-  const inTransit = MOCK_ORDERS.filter(o => o.status === 'Shipped').length;
-  const payoutWaitingCount = MOCK_ORDERS.filter(o => o.payout === 'Pending').length;
-  const payoutWaitingValue = MOCK_ORDERS.filter(o => o.payout === 'Pending').reduce((sum, order) => sum + order.total, 0);
+  const ordersQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'orders');
+  }, [firestore, user]);
+
+  const { data: orders, isLoading: areOrdersLoading } = useCollection<Order>(ordersQuery);
+
+  const orderStats = useMemo(() => {
+    if (!orders) {
+      return { pendingOrders: 0, inTransit: 0, payoutWaitingCount: 0, payoutWaitingValue: 0 };
+    }
+    const pendingOrders = orders.filter(o => o.status === 'Pending').length;
+    const inTransit = orders.filter(o => o.status === 'Shipped').length;
+    const payoutWaitingCount = orders.filter(o => o.payoutStatus === 'waiting').length;
+    const payoutWaitingValue = orders.filter(o => o.payoutStatus === 'waiting').reduce((sum, order) => sum + order.orderPrice, 0);
+
+    return { pendingOrders, inTransit, payoutWaitingCount, payoutWaitingValue };
+  }, [orders]);
 
   const handleFormSubmit = (data: any) => {
+    if (!user || !firestore) return;
     console.log('Order form data submitted:', data);
+    createOrder(firestore, user.uid, data);
     setIsDialogOpen(false);
   };
+  
+  if (isUserLoading || areOrdersLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background font-body">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <p>Loading order data...</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
@@ -47,19 +81,19 @@ export default function OrdersPage() {
             <div className="grid grid-cols-2 gap-4">
               <StatCard
                 title="Pending"
-                value={pendingOrders.toString()}
+                value={orderStats.pendingOrders.toString()}
                 subtitle="Orders to fulfill"
                 icon={<Package className="size-6 text-muted-foreground" />}
               />
               <StatCard
                 title="In Transit"
-                value={inTransit.toString()}
+                value={orderStats.inTransit.toString()}
                 subtitle="Shipped orders"
                 icon={<Truck className="size-6 text-muted-foreground" />}
               />
               <StatCard
                 title="Payout Waiting"
-                value={payoutWaitingCount.toString()}
+                value={orderStats.payoutWaitingCount.toString()}
                 subtitle="Orders"
                 icon={<Clock className="size-6 text-muted-foreground" />}
               />
@@ -67,7 +101,7 @@ export default function OrdersPage() {
                 title="Payout Waiting"
                 value={
                   <>
-                    {new Intl.NumberFormat('en-US').format(payoutWaitingValue)}
+                    {new Intl.NumberFormat('en-US').format(orderStats.payoutWaitingValue)}
                     <span className="text-lg ml-1">MAD</span>
                   </>
                 }

@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { collection, query, where } from 'firebase/firestore';
+import { useFirebase, useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -18,37 +20,68 @@ import {
 import { AddCapitalEntryForm } from '@/components/forms/add-capital-entry-form';
 import type { AddCapitalEntryVariant } from '@/components/forms/add-capital-entry-form';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
-import { MOCK_CAPITAL_ENTRIES } from '@/lib/mock-data';
-
-
-const MOCK_DATA = {
-  capital: 45206.50,
-  todaysProfitLoss: 157.25,
-};
-
+import { addCapitalEntry } from '@/firebase/services/capital';
 
 export default function CapitalPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogVariant, setDialogVariant] = useState<AddCapitalEntryVariant>('Deposit');
-  const [capitalEntries, setCapitalEntries] = useState(MOCK_CAPITAL_ENTRIES);
+  
+  const { isUserLoading, user } = useUser();
+  const firestore = useFirestore();
+  
+  const capitalQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'capital');
+  }, [firestore, user]);
 
+  const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
+
+  const totalCapital = useMemo(() => {
+    if (!capitalEntries) return 0;
+    return capitalEntries.reduce((acc, entry) => {
+      if (entry.type === 'Deposit') {
+        return acc + entry.amount;
+      }
+      return acc - entry.amount;
+    }, 0);
+  }, [capitalEntries]);
+
+  // Replace with actual P/L calculation if available
+  const MOCK_DATA = {
+    todaysProfitLoss: 157.25,
+  };
   const profitLossColor = MOCK_DATA.todaysProfitLoss >= 0 ? 'text-green-600' : 'text-red-600';
+
 
   const handleOpenDialog = (variant: AddCapitalEntryVariant) => {
     setDialogVariant(variant);
     setIsDialogOpen(true);
   };
 
-  const handleFormSubmit = (data: any) => {
-    console.log('Form data submitted:', data);
-    const newEntry: CapitalEntry = {
-      id: (capitalEntries.length + 1).toString(),
-      ...data,
-    };
-    const updatedEntries = [newEntry, ...capitalEntries].sort((a, b) => b.transactionDate.getTime() - a.transactionDate.getTime());
-    setCapitalEntries(updatedEntries);
-    setIsDialogOpen(false);
+  const handleFormSubmit = async (data: any) => {
+    if (!user || !firestore) return;
+    
+    try {
+      await addCapitalEntry(firestore, user.uid, data);
+      setIsDialogOpen(false);
+    } catch (error) {
+      console.error("Error adding capital entry:", error);
+      // You can use a toast to show the error to the user
+    }
   };
+  
+  if (isUserLoading || isCapitalLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background font-body">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <p>Loading...</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
@@ -67,7 +100,7 @@ export default function CapitalPage() {
                 title="Current Capital"
                 value={
                   <>
-                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.capital)}
+                    {new Intl.NumberFormat('en-US').format(totalCapital)}
                     <span className="text-lg ml-1">MAD</span>
                   </>
                 }

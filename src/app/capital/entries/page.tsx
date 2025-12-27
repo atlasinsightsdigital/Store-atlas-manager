@@ -1,14 +1,44 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo } from 'react';
+import { collection } from 'firebase/firestore';
+import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { CapitalEntriesTable, type CapitalEntry } from '@/components/capital/capital-entries-table';
-import { MOCK_CAPITAL_ENTRIES } from '@/lib/mock-data';
-
 
 export default function CapitalEntriesPage() {
-  const [capitalEntries, setCapitalEntries] = useState(MOCK_CAPITAL_ENTRIES.sort((a, b) => b.transactionDate.getTime() - a.transactionDate.getTime()));
+  const { isUserLoading, user } = useUser();
+  const firestore = useFirestore();
+
+  const capitalQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'capital');
+  }, [firestore, user]);
+
+  const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
+
+  const sortedEntries = useMemo(() => {
+    if (!capitalEntries) return [];
+    // Firestore Timestamps can be converted to dates
+    return capitalEntries.sort((a, b) => {
+        const dateA = a.transactionDate instanceof Date ? a.transactionDate.getTime() : a.transactionDate.toDate().getTime();
+        const dateB = b.transactionDate instanceof Date ? b.transactionDate.getTime() : b.transactionDate.toDate().getTime();
+        return dateB - dateA;
+    });
+  }, [capitalEntries]);
+
+  if (isUserLoading || isCapitalLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background font-body">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <p>Loading capital entries...</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background font-body">
@@ -19,7 +49,7 @@ export default function CapitalEntriesPage() {
                 <h1 className="text-2xl font-bold text-foreground">Capital Entries</h1>
                 <p className="text-muted-foreground mt-1">Latest transactions first</p>
             </div>
-            <CapitalEntriesTable data={capitalEntries} />
+            <CapitalEntriesTable data={sortedEntries} />
         </div>
       </main>
       <Footer />

@@ -21,14 +21,14 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, Edit } from 'lucide-react';
+import { Timestamp } from 'firebase/firestore';
 
 export type Order = {
   id: string;
-  orderId: string;
-  orderDate: Date;
-  total: number;
+  storeOrderId: string;
+  orderDate: Date | Timestamp;
   status: 'Pending' | 'Shipped' | 'Delivered' | 'Canceled';
-  payout: 'Received' | 'Pending';
+  payoutStatus: 'received' | 'waiting';
   orderPrice: number;
   orderCost: number;
   shippingCost: number;
@@ -73,11 +73,11 @@ export function OrdersTable({ data, onRowClick }: OrdersTableProps) {
     }
   };
 
-  const getPayoutStatusVariant = (status: Order['payout']) => {
+  const getPayoutStatusVariant = (status: Order['payoutStatus']) => {
     switch (status) {
-      case 'Received':
+      case 'received':
         return 'default';
-      case 'Pending':
+      case 'waiting':
         return 'secondary';
       default:
         return 'default';
@@ -104,15 +104,15 @@ export function OrdersTable({ data, onRowClick }: OrdersTableProps) {
             <TableBody>
               {paginatedData.map((order) => (
                 <TableRow key={order.id} onClick={() => onRowClick?.(order)} className={cn(onRowClick && 'cursor-pointer')}>
-                  <TableCell className="font-medium">{order.orderId}</TableCell>
+                  <TableCell className="font-medium">{order.storeOrderId}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={getPayoutStatusVariant(order.payout)}>{order.payout}</Badge>
+                    <Badge variant={getPayoutStatusVariant(order.payoutStatus)}>{order.payoutStatus}</Badge>
                   </TableCell>
                   <TableCell className="text-right font-semibold">
-                    {`${new Intl.NumberFormat('en-US').format(order.total)} MAD`}
+                    {`${new Intl.NumberFormat('en-US').format(order.orderPrice)} MAD`}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" className="h-8 w-8">

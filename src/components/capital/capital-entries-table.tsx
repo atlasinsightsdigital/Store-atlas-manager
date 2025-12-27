@@ -21,10 +21,11 @@ import { Card } from '@/components/ui/card';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Timestamp } from 'firebase/firestore';
 
 export type CapitalEntry = {
   id: string;
-  transactionDate: Date;
+  transactionDate: Date | Timestamp;
   type: 'Deposit' | 'Withdrawal';
   source: string;
   amount: number;
