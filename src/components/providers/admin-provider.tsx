@@ -24,7 +24,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return doc(firestore, 'users', user.uid);
   }, [user, firestore]);
 
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+  const { data: userProfile, isLoading: isProfileLoading, error } = useDoc<UserProfile>(userProfileRef);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
@@ -33,9 +33,12 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     const loading = isUserLoading || isProfileLoading;
     setIsCheckingAdmin(loading);
     if (!loading) {
-      setIsAdmin(userProfile?.role === 'admin' && userProfile?.active === true);
+      // If there's an error (like permission denied or not found), or no user profile, they are not an admin.
+      // A profile exists, has a role of 'admin', and is active.
+      const isAdminUser = !!userProfile && userProfile.role === 'admin' && userProfile.active === true;
+      setIsAdmin(isAdminUser);
     }
-  }, [isUserLoading, isProfileLoading, userProfile]);
+  }, [isUserLoading, isProfileLoading, userProfile, error]);
 
   return (
     <AdminContext.Provider value={{ isAdmin, isCheckingAdmin }}>
