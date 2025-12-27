@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, Timestamp } from 'firebase/firestore';
 import { useFirebase, useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -21,6 +21,7 @@ import { AddCapitalEntryForm } from '@/components/forms/add-capital-entry-form';
 import type { AddCapitalEntryVariant } from '@/components/forms/add-capital-entry-form';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
 import { addCapitalEntry } from '@/firebase/services/capital';
+import type { Order } from '@/components/orders/orders-table';
 
 export default function CapitalPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -36,6 +37,29 @@ export default function CapitalPage() {
 
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const startOfToday = Timestamp.fromDate(today);
+
+  const todaysOrdersQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(
+        collection(firestore, 'orders'), 
+        where('createdBy', '==', user.uid),
+        where('createdAt', '>=', startOfToday)
+    );
+  }, [firestore, user, startOfToday]);
+
+  const { data: todaysOrders, isLoading: areTodaysOrdersLoading } = useCollection<Order>(todaysOrdersQuery);
+
+  const todaysProfitLoss = useMemo(() => {
+    if (!todaysOrders) return 0;
+    return todaysOrders.reduce((acc, order) => {
+        const profit = order.orderPrice - (order.orderCost || 0) - (order.shippingCost || 0) - (order.additionalFees || 0);
+        return acc + profit;
+    }, 0);
+  }, [todaysOrders]);
+
   const totalCapital = useMemo(() => {
     if (!capitalEntries) return 0;
     return capitalEntries.reduce((acc, entry) => {
@@ -46,11 +70,7 @@ export default function CapitalPage() {
     }, 0);
   }, [capitalEntries]);
 
-  // Replace with actual P/L calculation if available
-  const MOCK_DATA = {
-    todaysProfitLoss: 157.25,
-  };
-  const profitLossColor = MOCK_DATA.todaysProfitLoss >= 0 ? 'text-green-600' : 'text-red-600';
+  const profitLossColor = todaysProfitLoss >= 0 ? 'text-green-600' : 'text-red-600';
 
 
   const handleOpenDialog = (variant: AddCapitalEntryVariant) => {
@@ -70,7 +90,7 @@ export default function CapitalPage() {
     }
   };
   
-  if (isUserLoading || isCapitalLoading) {
+  if (isUserLoading || isCapitalLoading || areTodaysOrdersLoading) {
     return (
       <div className="flex flex-col min-h-screen bg-background font-body">
         <Header />
@@ -111,7 +131,7 @@ export default function CapitalPage() {
                 title="Today's P/L"
                 value={
                   <>
-                    {new Intl.NumberFormat('en-US').format(MOCK_DATA.todaysProfitLoss)}
+                    {new Intl.NumberFormat('en-US').format(todaysProfitLoss)}
                     <span className="text-lg ml-1">MAD</span>
                   </>
                 }
