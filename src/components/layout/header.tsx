@@ -51,7 +51,7 @@ export function Header() {
       </div>
 
       <div className="flex w-1/3 items-center justify-center">
-         <Image src="/medias/logo AI.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
+         <Image src="/medias/logo.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
       </div>
       
       <div className="flex w-1/3 items-center justify-end gap-3">
