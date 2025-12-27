@@ -35,7 +35,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '
 
 const formSchema = z.object({
   source: z.string().min(1, 'Source is required.'),
-  transactionDate: z.date({
+  createdAt: z.date({
     required_error: 'A transaction date is required.',
   }),
   amount: z.preprocess(
@@ -74,7 +74,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
     resolver: zodResolver(formSchema),
     defaultValues: {
       source: sourceOptions[variant][0].value,
-      transactionDate: new Date(),
+      createdAt: new Date(),
       amount: 0,
       notes: '',
       relatedOrderId: undefined,
@@ -98,7 +98,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
   React.useEffect(() => {
     form.reset({
       source: sourceOptions[variant][0].value,
-      transactionDate: new Date(),
+      createdAt: new Date(),
       amount: 0,
       notes: '',
       relatedOrderId: undefined,
@@ -199,7 +199,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
-            name="transactionDate"
+            name="createdAt"
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Transaction Date *</FormLabel>

@@ -77,6 +77,7 @@ async function runPayoutTransaction(
         source: 'Store Payout',
         createdBy: userId,
         createdAt: serverTimestamp(),
+        currency: 'MAD',
       });
       
       // 2. Update Order Payout Status

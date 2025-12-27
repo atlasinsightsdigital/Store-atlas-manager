@@ -25,7 +25,7 @@ import { Timestamp } from 'firebase/firestore';
 
 export type CapitalEntry = {
   id: string;
-  transactionDate: Date | Timestamp;
+  createdAt: Timestamp;
   type: 'Deposit' | 'Withdrawal';
   source: string;
   amount: number;
@@ -62,6 +62,7 @@ export function CapitalEntriesTable({ data }: CapitalEntriesTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Date</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
@@ -70,6 +71,9 @@ export function CapitalEntriesTable({ data }: CapitalEntriesTableProps) {
             <TableBody>
               {paginatedData.map((entry) => (
                 <TableRow key={entry.id}>
+                   <TableCell>
+                    {format(entry.createdAt.toDate(), 'MM/dd/yyyy')}
+                  </TableCell>
                   <TableCell>{entry.type}</TableCell>
                   <TableCell>{entry.source}</TableCell>
                   <TableCell

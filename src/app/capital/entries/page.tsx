@@ -22,8 +22,8 @@ export default function CapitalEntriesPage() {
     if (!capitalEntries) return [];
     // Firestore Timestamps can be converted to dates
     return capitalEntries.sort((a, b) => {
-        const dateA = a.transactionDate instanceof Date ? a.transactionDate.getTime() : a.transactionDate.toDate().getTime();
-        const dateB = b.transactionDate instanceof Date ? b.transactionDate.getTime() : b.transactionDate.toDate().getTime();
+        const dateA = a.createdAt.toDate().getTime();
+        const dateB = b.createdAt.toDate().getTime();
         return dateB - dateA;
     });
   }, [capitalEntries]);
