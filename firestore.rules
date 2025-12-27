@@ -33,20 +33,16 @@ service cloud.firestore {
       return request.auth != null;
     }
     
-    function getUserData(uid) {
-      return get(/databases/$(database)/documents/users/$(uid)).data;
+    function getRole(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
     }
 
     function isSuperAdmin() {
-      return isSignedIn() && getUserData(request.auth.uid).role == 'superadmin';
+      return isSignedIn() && getRole(request.auth.uid) == 'superadmin';
     }
-
-    /**
-     * Checks if the currently authenticated user has the 'admin' role.
-     * This is a critical function for granting privileged access.
-     */
+    
     function isAdmin() {
-      let userRole = getUserData(request.auth.uid).role;
+      let userRole = getRole(request.auth.uid);
       return isSignedIn() && (userRole == 'admin' || userRole == 'superadmin');
     }
 
@@ -58,9 +54,6 @@ service cloud.firestore {
       return isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
     
-    /**
-     * Enforces immutability for critical fields on document updates.
-     */
     function areImmutableFieldsUnchanged(immutableFields) {
       let allUnchanged = true;
       let i = 0;
@@ -80,22 +73,13 @@ service cloud.firestore {
     // Collection Rules
     // -------------------------------------------------------------------------
 
-    /**
-     * @description Secures user profiles.
-     * @allow (get): A user can read their own profile. Superadmins can read any profile.
-     * @allow (list, write): Only Super Admins can list and create user profiles.
-     * @allow (update): Super Admins can update any profile. A user can update their own name.
-     */
     match /users/{userId} {
-      allow get: if request.auth.uid == userId || isSuperAdmin();
-      allow list: if isSuperAdmin();
-      allow write: if isSuperAdmin();
-      allow update: if isSuperAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
+      allow get: if request.auth.uid == userId || getRole(request.auth.uid) == 'superadmin';
+      allow list: if getRole(request.auth.uid) == 'superadmin';
+      allow write: if getRole(request.auth.uid) == 'superadmin';
+      allow update: if getRole(request.auth.uid) == 'superadmin' || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
     }
 
-    /**
-     * @description Secures the top-level 'orders' collection.
-     */
     match /orders/{orderId} {
       allow get, delete: if isOwnerOfExistingResource() || isAdmin();
       allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
@@ -103,9 +87,6 @@ service cloud.firestore {
       allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
     }
 
-    /**
-     * @description Secures the top-level 'capital' collection.
-     */
     match /capital/{capitalId} {
       allow get, delete: if isOwnerOfExistingResource() || isAdmin();
       allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
