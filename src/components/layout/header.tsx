@@ -4,6 +4,14 @@ import Link from 'next/link';
 import { ArrowLeft, Settings, Home as HomeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export function Header() {
   const pathname = usePathname();
@@ -48,12 +56,24 @@ export function Header() {
         <span className="text-sm font-medium text-foreground">
           Jane Doe
         </span>
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/settings">
-            <Settings className="size-5 text-foreground" />
-            <span className="sr-only">Settings</span>
-          </Link>
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Settings className="size-5 text-foreground" />
+                <span className="sr-only">Open user menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Edit Info</DropdownMenuItem>
+              <DropdownMenuItem>Manage Password</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/settings">Settings</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
       </div>
     </header>
   );
