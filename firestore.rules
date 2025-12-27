@@ -85,11 +85,12 @@ service cloud.firestore {
 
     /**
      * @description Secures user profiles.
-     * @allow (get, list): Any signed-in user can read user profiles.
-     * @allow (create, update, delete): Only Super Admins can manage user profiles.
+     * @allow (get): A user can read their own profile.
+     * @allow (list, write): Only Super Admins can manage user profiles.
+     * @allow (update): Super Admins can update any profile. A user can update their own name.
      */
     match /users/{userId} {
-      allow get: if isSignedIn();
+      allow get: if request.auth.uid == userId || isSuperAdmin();
       allow list, write: if isSuperAdmin();
       allow update: if isSuperAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
     }
