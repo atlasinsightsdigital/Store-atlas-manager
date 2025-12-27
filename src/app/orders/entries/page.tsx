@@ -48,7 +48,6 @@ export default function OrderEntriesPage() {
 
   const handleFormSubmit = (data: any) => {
     if (!user || !firestore || !selectedOrder) return;
-    console.log('Order form data submitted:', data);
     updateOrder(firestore, user.uid, selectedOrder.id, data);
     setIsDialogOpen(false);
     setSelectedOrder(null);
