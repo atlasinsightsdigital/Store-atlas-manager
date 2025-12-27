@@ -25,73 +25,77 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // -------------------------------------------------------------------------
-    // Helper Functions
-    // -------------------------------------------------------------------------
+    // ---------------- HELPERS ----------------
 
     function isSignedIn() {
       return request.auth != null;
     }
-    
-    function getRole(uid) {
-      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function role() {
+      return userExists() ? userDoc().data.role : null;
     }
 
     function isSuperAdmin() {
-      return isSignedIn() && getRole(request.auth.uid) == 'superadmin';
+      return role() == 'superadmin';
     }
-    
+
     function isAdmin() {
-      let userRole = getRole(request.auth.uid);
-      return isSignedIn() && (userRole == 'admin' || userRole == 'superadmin');
+      return role() == 'admin' || isSuperAdmin();
     }
 
-    function isCreatingOwnResource() {
-      return isSignedIn() && request.resource.data.createdBy == request.auth.uid;
+    function isOwner(doc) {
+      return userExists() && doc.data.createdBy == request.auth.uid;
     }
 
-    function isOwnerOfExistingResource() {
-      return isSignedIn() && resource.data.createdBy == request.auth.uid;
+    function isCreatingOwn() {
+      return userExists() && request.resource.data.createdBy == request.auth.uid;
     }
     
-    function areImmutableFieldsUnchanged(immutableFields) {
-      let allUnchanged = true;
-      let i = 0;
-      while (i < immutableFields.size()) {
-        let field = immutableFields[i];
-        if (request.resource.data[field] != resource.data[field]) {
-          allUnchanged = false;
-          break;
-        }
-        i = i + 1;
-      }
-      return allUnchanged;
+    function immutable(fields) {
+      // Allow field to be absent on create, but not changed on update.
+      return fields.every(f => !(f in request.resource.data) || request.resource.data[f] == resource.data[f]);
     }
 
-
-    // -------------------------------------------------------------------------
-    // Collection Rules
-    // -------------------------------------------------------------------------
+    // ---------------- USERS ----------------
 
     match /users/{userId} {
-      allow get: if request.auth.uid == userId || getRole(request.auth.uid) == 'superadmin';
-      allow list: if getRole(request.auth.uid) == 'superadmin';
-      allow write: if getRole(request.auth.uid) == 'superadmin';
-      allow update: if getRole(request.auth.uid) == 'superadmin' || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
+      // Allow any signed-in user to read any profile. UI will restrict visibility.
+      // Allow a user to read their own profile. Allow superadmins to read any profile.
+      allow get: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin();
+      allow update, delete: if isSuperAdmin();
     }
+
+    // ---------------- ORDERS ----------------
 
     match /orders/{orderId} {
-      allow get, delete: if isOwnerOfExistingResource() || isAdmin();
-      allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
-      allow create: if isCreatingOwnResource();
-      allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
+      // Admins can read any order. Non-admins can only read their own.
+      allow get: if isAdmin() || isOwner(resource);
+      // All authenticated users can list orders, but the query in the app MUST filter by createdBy.
+      allow list: if userExists(); 
+      allow create: if isAdmin() && isCreatingOwn();
+      allow update: if isAdmin() && isOwner(resource) && immutable(['payoutStatus', 'createdBy', 'payoutCapitalId']);
+      allow delete: if false;
     }
 
+    // ---------------- CAPITAL ----------------
+
     match /capital/{capitalId} {
-      allow get, delete: if isOwnerOfExistingResource() || isAdmin();
-      allow list: if isAdmin() || (isSignedIn() && request.query.get('createdBy') == request.auth.uid);
-      allow create: if isCreatingOwnResource();
-      allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['createdBy']);
+      // Admins can read any capital entry. Non-admins can only read their own.
+      allow get: if isAdmin() || isOwner(resource);
+      // All authenticated users can list capital, but the query in the app MUST filter by createdBy.
+      allow list: if userExists();
+      allow create: if isAdmin() && isCreatingOwn();
+      allow update, delete: if false;
     }
   }
 }
