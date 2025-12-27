@@ -24,21 +24,21 @@ export default function UsersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const { isUserLoading, user } = useUser();
-  const { isAdmin, isCheckingAdmin } = useAdmin();
+  const { isSuperAdmin, isCheckingAdmin } = useAdmin();
   const firestore = useFirestore();
   const router = useRouter();
 
-  // Redirect non-admins
+  // Redirect non-superadmins
   useEffect(() => {
-    if (!isCheckingAdmin && !isAdmin) {
+    if (!isCheckingAdmin && !isSuperAdmin) {
       router.replace('/');
     }
-  }, [isAdmin, isCheckingAdmin, router]);
+  }, [isSuperAdmin, isCheckingAdmin, router]);
 
   const usersQuery = useMemoFirebase(() => {
-    if (!firestore || !isAdmin) return null;
+    if (!firestore || !isSuperAdmin) return null;
     return query(collection(firestore, 'users'), orderBy('createdAt', 'desc'));
-  }, [firestore, isAdmin]);
+  }, [firestore, isSuperAdmin]);
 
   const { data: users, isLoading: areUsersLoading } = useCollection<UserProfile>(usersQuery);
 
@@ -80,7 +80,7 @@ export default function UsersPage() {
   
   const isLoading = isUserLoading || areUsersLoading || isCheckingAdmin;
   
-  if (isLoading || !isAdmin) {
+  if (isLoading || !isSuperAdmin) {
     return (
       <div className="flex flex-col min-h-screen bg-background font-body">
         <Header />

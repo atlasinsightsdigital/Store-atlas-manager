@@ -22,7 +22,7 @@
         "role": {
           "type": "string",
           "description": "The user's role in the system.",
-          "enum": ["admin", "staff"],
+          "enum": ["superadmin", "admin", "staff"],
           "default": "staff"
         },
         "active": {
@@ -79,7 +79,7 @@
         },
         "status": {
           "type": "string",
-          "description": "Status of the order (pending, confirmed, delivered).",
+          "description": "Status of the order (pending, confirmed, delivered, canceled).",
           "enum": ["pending", "confirmed", "delivered", "canceled"]
         },
         "payoutStatus": {
@@ -170,8 +170,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {

@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Settings, Home as HomeIcon, Database } from 'lucide-react';
+import { ArrowLeft, Settings, Home as HomeIcon, Database, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,10 +14,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useAuth, useUser } from '@/firebase';
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { user } = useUser();
   const isHomePage = pathname === '/';
+  const isLoginPage = pathname === '/login';
   const isCapitalSubPage = pathname.startsWith('/capital/');
   const isOrdersSubPage = pathname.startsWith('/orders/');
 
@@ -27,6 +32,22 @@ export function Header() {
     backLink = '/capital';
   } else if (isOrdersSubPage) {
     backLink = '/orders';
+  }
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
+  
+  if (isLoginPage) {
+    return (
+        <header className={cn(
+            "sticky top-0 z-10 flex h-14 items-center border-b bg-card/80 px-4 backdrop-blur-md shadow-sm",
+            "justify-center"
+        )}>
+             <Image src="/medias/logo.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
+        </header>
+    );
   }
 
 
@@ -74,7 +95,7 @@ export function Header() {
             </Button>
         </Link>
         <span className="hidden sm:inline text-sm font-medium text-foreground">
-          Jane Doe
+          {user?.displayName ?? user?.email ?? 'User'}
         </span>
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -89,8 +110,9 @@ export function Header() {
               <DropdownMenuItem>Edit Info</DropdownMenuItem>
               <DropdownMenuItem>Manage Password</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/settings">Settings</Link>
+               <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

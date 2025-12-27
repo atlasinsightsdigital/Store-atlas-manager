@@ -20,7 +20,7 @@ export type UserProfile = {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'staff';
+  role: 'superadmin' | 'admin' | 'staff';
   active: boolean;
   createdAt: Date | Timestamp;
 };
@@ -35,6 +35,7 @@ type UsersTableProps = {
 export function UsersTable({ data, currentUserId, onEdit, onDisable }: UsersTableProps) {
 
   const getRoleVariant = (role: UserProfile['role']) => {
+    if (role === 'superadmin') return 'destructive';
     return role === 'admin' ? 'default' : 'secondary';
   };
 

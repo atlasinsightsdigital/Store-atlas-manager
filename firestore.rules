@@ -7,15 +7,17 @@
  * model for a financial tracking application.
  *
  * Core Philosophy:
- * - Admin Supremacy: Users with the 'admin' role have broad permissions to
- *   manage users, orders, and capital.
+ * - Super Admin Supremacy: Users with the 'superadmin' role have full permissions
+ *   to manage users.
+ * - Admin Role: Users with the 'admin' role have broad permissions to
+ *   manage orders and capital.
  * - User Ownership: Non-admin users can only access their own data, enforced by
  *   a 'createdBy' field on each document.
  * - Immutable Fields: Critical data fields are protected from client-side
  *   tampering.
  *
  * Data Structure:
- * - /users/{userId}: User profiles with roles. Admins can manage all.
+ * - /users/{userId}: User profiles with roles. Superadmins can manage all.
  * - /orders/{orderId}: Orders, secured by `createdBy == request.auth.uid`.
  * - /capital/{capitalId}: Capital transactions, secured by `createdBy == request.auth.uid`.
  */
@@ -30,13 +32,21 @@ service cloud.firestore {
     function isSignedIn() {
       return request.auth != null;
     }
+    
+    function getUserRole(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && getUserRole(request.auth.uid) == 'superadmin';
+    }
 
     /**
      * Checks if the currently authenticated user has the 'admin' role.
      * This is a critical function for granting privileged access.
      */
     function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && (getUserRole(request.auth.uid) == 'admin' || isSuperAdmin());
     }
 
     function isCreatingOwnResource() {
@@ -75,15 +85,13 @@ service cloud.firestore {
 
     /**
      * @description Secures user profiles.
-     * @allow (get, list): Admins can read any user profile.
-     * @allow (get): A user can read their own profile.
-     * @allow (create): Only admins can create new user profiles.
-     * @allow (update): Admins can update any profile. Users can update their own name.
+     * @allow (get, list): Any signed-in user can read user profiles.
+     * @allow (create, update, delete): Only Super Admins can manage user profiles.
      */
     match /users/{userId} {
-      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow list, create: if isAdmin();
-      allow update: if isAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
+      allow get: if isSignedIn();
+      allow list, write: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
     }
 
     /**

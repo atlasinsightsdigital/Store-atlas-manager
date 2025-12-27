@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
@@ -12,13 +12,21 @@ import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebas
 import type { Order } from '@/components/orders/orders-table';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
 import { useAdmin } from '@/components/providers/admin-provider';
+import { useRouter } from 'next/navigation';
 
 
 export default function Home() {
 
   const { isUserLoading, user } = useUser();
   const firestore = useFirestore();
-  const { isAdmin } = useAdmin();
+  const { isAdmin, isSuperAdmin } = useAdmin();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -45,7 +53,7 @@ export default function Home() {
 
   const totalOrders = useMemo(() => orders?.length ?? 0, [orders]);
   
-  if (isUserLoading || areOrdersLoading || isCapitalLoading) {
+  if (isUserLoading || areOrdersLoading || isCapitalLoading || !user) {
     return (
       <div className="flex flex-col min-h-screen bg-background font-body">
         <Header />
@@ -99,7 +107,7 @@ export default function Home() {
               />
             </Link>
 
-            {isAdmin && (
+            {isSuperAdmin && (
               <Link href="/users" className="h-[135px]">
                 <ActionButtonCard
                   title="Manage Users"
