@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "storeOrderId": {
+          "type": "string",
+          "description": "Visible ID of the order in the store."
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date when the order was placed.",
+          "format": "date-time"
+        },
+        "orderPrice": {
+          "type": "number",
+          "description": "Total price of the order."
+        },
+        "orderCost": {
+          "type": "number",
+          "description": "Cost of goods for the order."
+        },
+        "shippingCost": {
+          "type": "number",
+          "description": "Shipping cost for the order."
+        },
+        "additionalFees": {
+          "type": "number",
+          "description": "Any additional fees associated with the order."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes related to the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the order (pending, confirmed, delivered).",
+          "format": "string"
+        },
+        "payoutStatus": {
+          "type": "string",
+          "description": "Status of the payout (waiting, received).",
+          "format": "string"
+        },
+        "payoutCapitalId": {
+          "type": "string",
+          "description": "Reference to Capital. (Relationship: Capital 1:1 Order)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the order was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "storeOrderId",
+        "orderDate",
+        "orderPrice",
+        "orderCost",
+        "shippingCost",
+        "additionalFees",
+        "status",
+        "payoutStatus",
+        "createdAt"
+      ]
+    },
+    "Capital": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Capital",
+      "type": "object",
+      "description": "Represents capital transactions (income or expense).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Capital entity."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of capital (income, expense)."
+        },
+        "source": {
+          "type": "string",
+          "description": "Source of the capital (store_payout, personal Investment, withdrawal, other)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the capital transaction."
+        },
+        "relatedOrderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:1 Capital)"
+        },
+        "note": {
+          "type": "string",
+          "description": "Note related to the capital transaction."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "User who created the capital record."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the capital record was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "source",
+        "amount",
+        "createdBy",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for a specific user. Secured by path-based ownership.  Only the authenticated user (userId) can create, read, update, or delete orders within their own path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the order."
+            },
+            {
+              "name": "orderId",
+              "description": "The ID of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/capital/{capitalId}",
+        "definition": {
+          "entityName": "Capital",
+          "schema": {
+            "$ref": "#/backend/entities/Capital"
+          },
+          "description": "Stores capital transaction data for a specific user. Secured by path-based ownership. Only the authenticated user (userId) can create, read, update, or delete capital transactions within their own path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the capital record."
+            },
+            {
+              "name": "capitalId",
+              "description": "The ID of the capital record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to manage orders and capital transactions. The structure prioritizes path-based ownership and avoids hierarchical dependencies for authorization independence. The core principle revolves around user-specific data segregation, ensuring each user has exclusive access to their order and capital data. This segregation directly supports the QAPs (Rules are not Filters) by ensuring that queries within a user's path can be securely listed without needing complex filtering logic in the rules.\n\nOrders and Capital are placed under the user's document to implement private data and secure access control.\n\nThis design guarantees that security rules can be simple and efficient, focusing on path-based checks, making the system more secure, scalable, and maintainable.\n\n**Authorization Independence:** Achieved by storing all order and capital documents directly under the respective user's path, eliminating the need to fetch parent document data for authorization. Rules can authorize solely based on `request.auth.uid` and document data.\n\n**QAPs Support:** Since order and capital documents are segregated by user, listing orders or capital transactions requires only checking the path-based ownership, ensuring secure list operations."
+  }
+}
