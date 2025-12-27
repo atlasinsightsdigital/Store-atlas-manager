@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft, Settings, Home as HomeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
@@ -30,7 +31,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">
-      <div className="flex items-center gap-2">
+      <div className="flex w-1/3 items-center justify-start gap-2">
         {!isHomePage && (
           <Button variant="ghost" size="icon" asChild>
             <Link href={backLink}>
@@ -39,10 +40,7 @@ export function Header() {
             </Link>
           </Button>
         )}
-      </div>
-
-      <div className="flex-1 justify-start">
-        {!isHomePage && (
+         {!isHomePage && (
           <Button variant="ghost" size="icon" asChild>
             <Link href="/">
               <HomeIcon className="size-5 text-foreground" />
@@ -51,9 +49,13 @@ export function Header() {
           </Button>
         )}
       </div>
+
+      <div className="flex w-1/3 items-center justify-center">
+         <Image src="/medias/logo AI.png" alt="Atlas Manager Logo" width={100} height={40} className="object-contain" />
+      </div>
       
-      <div className="flex items-center justify-end gap-3">
-        <span className="text-sm font-medium text-foreground">
+      <div className="flex w-1/3 items-center justify-end gap-3">
+        <span className="hidden sm:inline text-sm font-medium text-foreground">
           Jane Doe
         </span>
         <DropdownMenu>
