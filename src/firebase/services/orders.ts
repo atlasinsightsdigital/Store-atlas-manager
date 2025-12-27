@@ -11,7 +11,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 // Function to create a new order
-export function createOrder(db: Firestore, userId: string, data: any) {
+export async function createOrder(db: Firestore, userId: string, data: any) {
   const ordersCollectionRef = collection(db, 'users', userId, 'orders');
   const orderData = {
     ...data,
@@ -32,7 +32,7 @@ export function createOrder(db: Firestore, userId: string, data: any) {
 }
 
 // Function to update an existing order
-export function updateOrder(
+export async function updateOrder(
   db: Firestore,
   userId: string,
   orderId: string,
