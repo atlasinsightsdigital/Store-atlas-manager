@@ -19,7 +19,7 @@ export async function addCapitalEntry(
     return runPayoutTransaction(db, userId, data.relatedOrderId, data);
   }
 
-  const capitalCollectionRef = collection(db, 'users', userId, 'capital');
+  const capitalCollectionRef = collection(db, 'capital');
   const capitalData = {
     ...data,
     type: data.type, // 'Deposit' or 'Withdrawal'
@@ -46,8 +46,8 @@ async function runPayoutTransaction(
   orderId: string,
   capitalData: any
 ) {
-  const orderRef = doc(db, 'users', userId, 'orders', orderId);
-  const capitalCollectionRef = collection(db, 'users', userId, 'capital');
+  const orderRef = doc(db, 'orders', orderId);
+  const capitalCollectionRef = collection(db, 'capital');
 
   try {
     await runTransaction(db, async (transaction) => {
@@ -58,6 +58,13 @@ async function runPayoutTransaction(
       }
 
       const order = orderDoc.data();
+      // Security rule already protects this, but client-side check is good UX
+      if (order.createdBy !== userId) {
+        throw new FirestorePermissionError({
+            path: orderRef.path,
+            operation: 'get',
+        });
+      }
       if (order.payoutStatus !== 'waiting') {
         throw new Error('This order payout has already been processed.');
       }

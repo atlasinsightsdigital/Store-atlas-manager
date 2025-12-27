@@ -1,5 +1,37 @@
 {
   "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User Profile",
+      "type": "object",
+      "description": "Represents a user's profile in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user, typically the Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role in the system (e.g., 'admin').",
+          "default": "user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user profile was created."
+        }
+      },
+      "required": ["id", "email", "createdAt"]
+    },
     "Order": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Order",
@@ -42,21 +74,25 @@
         "status": {
           "type": "string",
           "description": "Status of the order (pending, confirmed, delivered).",
-          "format": "string"
+          "enum": ["pending", "confirmed", "delivered", "canceled"]
         },
         "payoutStatus": {
           "type": "string",
           "description": "Status of the payout (waiting, received).",
-          "format": "string"
+          "enum": ["waiting", "received"]
         },
         "payoutCapitalId": {
           "type": "string",
-          "description": "Reference to Capital. (Relationship: Capital 1:1 Order)"
+          "description": "Reference to the associated Capital payout record."
         },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when the order was created.",
           "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "The UID of the user who created the order."
         }
       },
       "required": [
@@ -64,12 +100,10 @@
         "storeOrderId",
         "orderDate",
         "orderPrice",
-        "orderCost",
-        "shippingCost",
-        "additionalFees",
         "status",
         "payoutStatus",
-        "createdAt"
+        "createdAt",
+        "createdBy"
       ]
     },
     "Capital": {
@@ -84,7 +118,8 @@
         },
         "type": {
           "type": "string",
-          "description": "Type of capital (income, expense)."
+          "description": "Type of capital (income, expense).",
+          "enum": ["income", "expense"]
         },
         "source": {
           "type": "string",
@@ -94,9 +129,14 @@
           "type": "number",
           "description": "Amount of the capital transaction."
         },
+        "currency": {
+            "type": "string",
+            "description": "The currency of the transaction.",
+            "default": "MAD"
+        },
         "relatedOrderId": {
           "type": "string",
-          "description": "Reference to Order. (Relationship: Order 1:1 Capital)"
+          "description": "Reference to the associated Order document."
         },
         "note": {
           "type": "string",
@@ -104,7 +144,7 @@
         },
         "createdBy": {
           "type": "string",
-          "description": "User who created the capital record."
+          "description": "The UID of the user who created the capital record."
         },
         "createdAt": {
           "type": "string",
@@ -131,46 +171,36 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/orders/{orderId}",
+        "path": "/users/{userId}",
+        "definition": {
+            "entityName": "UserProfile",
+            "schema": {
+                "$ref": "#/backend/entities/UserProfile"
+            },
+            "description": "Stores public profile information for each user."
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
         "definition": {
           "entityName": "Order",
           "schema": {
             "$ref": "#/backend/entities/Order"
           },
-          "description": "Stores order information for a specific user. Secured by path-based ownership.  Only the authenticated user (userId) can create, read, update, or delete orders within their own path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the order."
-            },
-            {
-              "name": "orderId",
-              "description": "The ID of the order."
-            }
-          ]
+          "description": "Top-level collection for all orders. Access is controlled by security rules that check the 'createdBy' field against the authenticated user's UID."
         }
       },
       {
-        "path": "/users/{userId}/capital/{capitalId}",
+        "path": "/capital/{capitalId}",
         "definition": {
           "entityName": "Capital",
           "schema": {
             "$ref": "#/backend/entities/Capital"
           },
-          "description": "Stores capital transaction data for a specific user. Secured by path-based ownership. Only the authenticated user (userId) can create, read, update, or delete capital transactions within their own path.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the capital record."
-            },
-            {
-              "name": "capitalId",
-              "description": "The ID of the capital record."
-            }
-          ]
+          "description": "Top-level collection for all capital transactions. Access is controlled by security rules that check the 'createdBy' field against the authenticated user's UID."
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to manage orders and capital transactions. The structure prioritizes path-based ownership and avoids hierarchical dependencies for authorization independence. The core principle revolves around user-specific data segregation, ensuring each user has exclusive access to their order and capital data. This segregation directly supports the QAPs (Rules are not Filters) by ensuring that queries within a user's path can be securely listed without needing complex filtering logic in the rules.\n\nOrders and Capital are placed under the user's document to implement private data and secure access control.\n\nThis design guarantees that security rules can be simple and efficient, focusing on path-based checks, making the system more secure, scalable, and maintainable.\n\n**Authorization Independence:** Achieved by storing all order and capital documents directly under the respective user's path, eliminating the need to fetch parent document data for authorization. Rules can authorize solely based on `request.auth.uid` and document data.\n\n**QAPs Support:** Since order and capital documents are segregated by user, listing orders or capital transactions requires only checking the path-based ownership, ensuring secure list operations."
+    "reasoning": "The Firestore data structure has been refactored to use top-level collections for 'orders' and 'capital' to improve query flexibility and scalability. This model replaces the previous nested subcollection approach. Security is now managed through a 'createdBy' field on each document, which stores the UID of the owning user. Firestore security rules leverage this field to enforce user-ownership, ensuring users can only access their own data. This denormalization strategy is a standard and recommended Firestore pattern that provides robust security without complex, chained rule evaluations. Key relational fields like 'payoutStatus' are made immutable from the client-side to maintain data integrity, requiring backend logic (like Cloud Functions) for protected updates."
   }
 }

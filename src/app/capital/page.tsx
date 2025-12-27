@@ -31,7 +31,7 @@ export default function CapitalPage() {
   
   const capitalQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'capital');
+    return query(collection(firestore, 'capital'), where('createdBy', '==', user.uid));
   }, [firestore, user]);
 
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);

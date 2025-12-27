@@ -4,39 +4,31 @@
  *
  * @description
  * This ruleset enforces a strict user-ownership model for a financial tracking
- * application. It ensures that users can only access their own order and capital
- * data, providing strong data privacy and security.
+ * application using top-level collections. It ensures that users can only access
+ * their own order and capital data by checking a 'createdBy' field on each document.
  *
  * Core Philosophy:
- * The security model is built on the principle of "path-based ownership." All user-
- * specific data is stored in subcollections under a unique user document path.
- * This approach guarantees that a user can never access another user's data.
+ * The security model is built on denormalized ownership. Instead of nesting data
+ * under user paths, we use a 'createdBy' field on each document in top-level
+ * collections. This allows for more flexible queries while maintaining security.
  *
  * Data Structure:
- * The data is organized hierarchically to enforce user-specific access:
- * - /users/{userId}/orders/{orderId}: Contains all orders for a specific user.
- * - /users/{userId}/capital/{capitalId}: Contains all capital transactions for a user.
+ * - /users/{userId}: Basic user profile information.
+ * - /orders/{orderId}: Contains all orders. Secured by `createdBy == request.auth.uid`.
+ * - /capital/{capitalId}: Contains all capital transactions. Secured by `createdBy == request.auth.uid`.
  *
  * Key Security Decisions:
- * - Strict Ownership: All read and write operations are gated by a check that
- *   verifies the authenticated user's ID matches the {userId} in the path.
- * - No User Listing: The rules implicitly disallow listing the top-level
- *   /users collection, protecting user privacy.
- * - Default Deny: Any path or operation not explicitly allowed is denied by default.
- * - Immutable Fields: Critical relational fields (like 'createdBy') and
- *   system-managed fields (like 'payoutStatus') are made immutable after creation
- *   to ensure data integrity and prevent unauthorized client-side changes.
+ * - Ownership via Field: All read and write operations are gated by checking if the
+ *   authenticated user's UID matches the `createdBy` field in the document.
+ * - Immutable Ownership: The `createdBy` field is immutable after creation.
+ * - Immutable System Fields: Critical fields like `payoutStatus` in orders
+ *   are made immutable to prevent unauthorized client-side changes. They must
+ *   be updated via trusted backend logic (e.g., Cloud Functions).
+ * - Default Deny: Any path or operation not explicitly allowed is denied.
  *
- * Denormalization for Authorization:
- * The entire data structure is a form of structural denormalization. By placing
- * all user data under a user-specific path (`/users/{userId}`), authorization
- * checks become simple, fast, and highly performant. There is no need for costly
- * `get()` calls to other documents to verify ownership.
- *
- * Structural Segregation:
- * Private user data (orders, capital) is segregated into dedicated subcollections
- * under the user's path. This is a secure and performant pattern that prevents
- * data leakage between users and simplifies list queries.
+ * This design supports the "Rules are not filters" principle by ensuring that
+ * all queries must be constructed by the client to include the ownership check
+ * (e.g., `where('createdBy', '==', auth.uid)`), which the rules then enforce.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -54,47 +46,40 @@ service cloud.firestore {
     }
 
     /**
-     * Checks if the currently authenticated user's UID matches the provided userId.
-     * This is the core function for enforcing user ownership.
-     * @param userId The user ID to check against the authenticated user's UID.
+     * Validates that the incoming document's `createdBy` field matches the
+     * authenticated user's UID. This is the core function for enforcing
+     * user ownership on creation.
      */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    function isCreatingOwnResource() {
+      return isSignedIn() && request.resource.data.createdBy == request.auth.uid;
     }
 
     /**
-     * Checks if the user is the owner and the document already exists.
-     * Crucial for preventing modification of non-existent documents.
-     * @param userId The user ID to check for ownership.
+     * Validates that the user is the owner of the existing document they are
+     * trying to access (read, update, delete).
      */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+    function isOwner() {
+      return isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
 
     /**
-     * Validates an incoming Capital document on creation.
-     * Ensures the creatorId is correctly set to the authenticated user.
-     * @param userId The user ID from the path, used for ownership check.
+     * Enforces immutability for critical fields on document updates.
+     * The `createdBy` field can never be changed.
+     * The `payoutStatus` field in an order can only be changed by backend logic,
+     * not by a client `update` operation.
      */
-    function isValidCapitalCreate(userId) {
-      let isCreator = request.resource.data.createdBy == request.auth.uid;
-      return isOwner(userId) && isCreator;
-    }
-
-    /**
-     * Enforces immutability for critical fields on Capital document updates.
-     * Prevents changing the original creator of the record.
-     */
-    function isImmutableCapitalFieldOnUpdate() {
-      return request.resource.data.createdBy == resource.data.createdBy;
-    }
-
-    /**
-     * Enforces immutability for critical fields on Order document updates.
-     * Prevents client-side changes to the system-managed payoutStatus field.
-     */
-    function isImmutableOrderFieldOnUpdate() {
-      return request.resource.data.payoutStatus == resource.data.payoutStatus;
+    function areImmutableFieldsUnchanged(immutableFields) {
+      let allUnchanged = true;
+      let i = 0;
+      while (i < immutableFields.size()) {
+        let field = immutableFields[i];
+        if (request.resource.data[field] != resource.data[field]) {
+          allUnchanged = false;
+          break;
+        }
+        i = i + 1;
+      }
+      return allUnchanged;
     }
 
 
@@ -103,43 +88,39 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
 
     /**
-     * @description Secures the 'orders' subcollection. Only the user specified
-     *              in the path ({userId}) can access these documents.
-     * @path /users/{userId}/orders/{orderId}
-     * @allow (create) An authenticated user creating an order in their own path.
-     *        auth.uid: "user_abc", path: /users/user_abc/orders/order_123
-     * @deny (get) A user trying to read another user's order.
-     *       auth.uid: "user_xyz", path: /users/user_abc/orders/order_123
-     * @principle Restricts access to a user's own data tree.
+     * @description Secures user profiles. Users can only read their own profile,
+     *              and can only create a profile for themselves.
      */
-    match /users/{userId}/orders/{orderId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId) && isImmutableOrderFieldOnUpdate();
-      allow delete: if isExistingOwner(userId);
+    match /users/{userId} {
+      allow read, update, delete: if request.auth.uid == userId;
+      allow create: if request.auth.uid == userId;
+    }
+
+
+    /**
+     * @description Secures the top-level 'orders' collection.
+     * @allow (list, get) A user can only read orders they created.
+     *        Client query MUST be: `query(collection('orders'), where('createdBy', '==', user.uid))`
+     * @allow (create) A user creating an order where `createdBy` is their own UID.
+     * @allow (update) The owner can update an order, but CANNOT change `payoutStatus` or `createdBy`.
+     */
+    match /orders/{orderId} {
+      allow read, delete: if isOwner();
+      allow create: if isCreatingOwnResource();
+      allow update: if isOwner() && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
     }
 
     /**
-     * @description Secures the 'capital' subcollection. Only the user specified
-     *              in the path ({userId}) can access these documents.
-     * @path /users/{userId}/capital/{capitalId}
-     * @allow (create) An authenticated user creating a capital entry in their own path
-     *        with 'createdBy' field matching their UID.
-     *        auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
-     *        data: { createdBy: "user_abc", ... }
-     * @deny (create) A user creating a capital entry but trying to assign it to
-     *       someone else.
-     *       auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
-     *       data: { createdBy: "user_xyz", ... }
-     * @principle Enforces document ownership for writes and validates relational integrity.
+     * @description Secures the top-level 'capital' collection.
+     * @allow (list, get) A user can only read capital entries they created.
+     *        Client query MUST be: `query(collection('capital'), where('createdBy', '==', user.uid))`
+     * @allow (create) A user creating a capital entry where `createdBy` is their own UID.
+     * @allow (update) The owner can update an entry, but CANNOT change `createdBy`.
      */
-    match /users/{userId}/capital/{capitalId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isValidCapitalCreate(userId);
-      allow update: if isExistingOwner(userId) && isImmutableCapitalFieldOnUpdate();
-      allow delete: if isExistingOwner(userId);
+    match /capital/{capitalId} {
+      allow read, delete: if isOwner();
+      allow create: if isCreatingOwnResource();
+      allow update: if isOwner() && areImmutableFieldsUnchanged(['createdBy']);
     }
   }
 }

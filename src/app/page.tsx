@@ -7,7 +7,7 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
 import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen } from 'lucide-react';
 import Link from 'next/link';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import type { Order } from '@/components/orders/orders-table';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
@@ -20,12 +20,12 @@ export default function Home() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'orders');
+    return query(collection(firestore, 'orders'), where('createdBy', '==', user.uid));
   }, [firestore, user]);
 
   const capitalQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'capital');
+    return query(collection(firestore, 'capital'), where('createdBy', '==', user.uid));
   }, [firestore, user]);
 
   const { data: orders, isLoading: areOrdersLoading } = useCollection<Order>(ordersQuery);
