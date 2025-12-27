@@ -54,12 +54,8 @@ service cloud.firestore {
       return isSignedIn() && request.resource.data.createdBy == request.auth.uid;
     }
 
-    function isOwner(doc) {
-      return isSignedIn() && doc.createdBy == request.auth.uid;
-    }
-
     function isOwnerOfExistingResource() {
-      return isOwner(resource.data);
+      return isSignedIn() && resource.data.createdBy == request.auth.uid;
     }
     
     /**
@@ -100,7 +96,8 @@ service cloud.firestore {
      * @description Secures the top-level 'orders' collection.
      */
     match /orders/{orderId} {
-      allow read, delete: if isOwnerOfExistingResource() || isAdmin();
+      allow get, delete: if isOwnerOfExistingResource() || isAdmin();
+      allow list: if (isSignedIn() && request.query.where.get('createdBy', ['=='], request.auth.uid)[0] != null) || isAdmin();
       allow create: if isCreatingOwnResource();
       allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
     }
@@ -109,7 +106,8 @@ service cloud.firestore {
      * @description Secures the top-level 'capital' collection.
      */
     match /capital/{capitalId} {
-      allow read, delete: if isOwnerOfExistingResource() || isAdmin();
+      allow get, delete: if isOwnerOfExistingResource() || isAdmin();
+      allow list: if (isSignedIn() && request.query.where.get('createdBy', ['=='], request.auth.uid)[0] != null) || isAdmin();
       allow create: if isCreatingOwnResource();
       allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['createdBy']);
     }
