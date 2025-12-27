@@ -5,18 +5,20 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
-import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen } from 'lucide-react';
+import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen, Users } from 'lucide-react';
 import Link from 'next/link';
 import { collection, query, where } from 'firebase/firestore';
 import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import type { Order } from '@/components/orders/orders-table';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
+import { useAdmin } from '@/components/providers/admin-provider';
 
 
 export default function Home() {
 
   const { isUserLoading, user } = useUser();
   const firestore = useFirestore();
+  const { isAdmin } = useAdmin();
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -96,6 +98,16 @@ export default function Home() {
                 icon={<ShoppingBag className="size-8 text-primary" />}
               />
             </Link>
+
+            {isAdmin && (
+              <Link href="/users" className="h-[135px]">
+                <ActionButtonCard
+                  title="Manage Users"
+                  icon={<Users className="size-8 text-primary" />}
+                />
+              </Link>
+            )}
+            
             <Link href="/capital/entries" className="h-[135px]">
                  <div className="bg-card shadow-md hover:shadow-lg transition-shadow duration-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-accent h-full">
                     <BookOpen className="size-8 text-primary mb-2" />

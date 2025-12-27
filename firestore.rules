@@ -3,32 +3,21 @@
  * @author aifirebase.com
  *
  * @description
- * This ruleset enforces a strict user-ownership model for a financial tracking
- * application using top-level collections. It ensures that users can only access
- * their own order and capital data by checking a 'createdBy' field on each document.
+ * This ruleset enforces a strict user-ownership and role-based access control
+ * model for a financial tracking application.
  *
  * Core Philosophy:
- * The security model is built on denormalized ownership. Instead of nesting data
- * under user paths, we use a 'createdBy' field on each document in top-level
- * collections. This allows for more flexible queries while maintaining security.
+ * - Admin Supremacy: Users with the 'admin' role have broad permissions to
+ *   manage users, orders, and capital.
+ * - User Ownership: Non-admin users can only access their own data, enforced by
+ *   a 'createdBy' field on each document.
+ * - Immutable Fields: Critical data fields are protected from client-side
+ *   tampering.
  *
  * Data Structure:
- * - /users/{userId}: Basic user profile information.
- * - /orders/{orderId}: Contains all orders. Secured by `createdBy == request.auth.uid`.
- * - /capital/{capitalId}: Contains all capital transactions. Secured by `createdBy == request.auth.uid`.
- *
- * Key Security Decisions:
- * - Ownership via Field: All read and write operations are gated by checking if the
- *   authenticated user's UID matches the `createdBy` field in the document.
- * - Immutable Ownership: The `createdBy` field is immutable after creation.
- * - Immutable System Fields: Critical fields like `payoutStatus` in orders
- *   are made immutable to prevent unauthorized client-side changes. They must
- *   be updated via trusted backend logic (e.g., Cloud Functions).
- * - Default Deny: Any path or operation not explicitly allowed is denied.
- *
- * This design supports the "Rules are not filters" principle by ensuring that
- * all queries must be constructed by the client to include the ownership check
- * (e.g., `where('createdBy', '==', auth.uid)`), which the rules then enforce.
+ * - /users/{userId}: User profiles with roles. Admins can manage all.
+ * - /orders/{orderId}: Orders, secured by `createdBy == request.auth.uid`.
+ * - /capital/{capitalId}: Capital transactions, secured by `createdBy == request.auth.uid`.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -38,35 +27,32 @@ service cloud.firestore {
     // Helper Functions
     // -------------------------------------------------------------------------
 
-    /**
-     * Checks if a user is authenticated.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * Validates that the incoming document's `createdBy` field matches the
-     * authenticated user's UID. This is the core function for enforcing
-     * user ownership on creation.
+     * Checks if the currently authenticated user has the 'admin' role.
+     * This is a critical function for granting privileged access.
      */
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     function isCreatingOwnResource() {
       return isSignedIn() && request.resource.data.createdBy == request.auth.uid;
     }
 
-    /**
-     * Validates that the user is the owner of the existing document they are
-     * trying to access (read, update, delete).
-     */
-    function isOwner() {
-      return isSignedIn() && resource.data.createdBy == request.auth.uid;
+    function isOwner(doc) {
+      return isSignedIn() && doc.createdBy == request.auth.uid;
     }
 
+    function isOwnerOfExistingResource() {
+      return isOwner(resource.data);
+    }
+    
     /**
      * Enforces immutability for critical fields on document updates.
-     * The `createdBy` field can never be changed.
-     * The `payoutStatus` field in an order can only be changed by backend logic,
-     * not by a client `update` operation.
      */
     function areImmutableFieldsUnchanged(immutableFields) {
       let allUnchanged = true;
@@ -88,39 +74,34 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
 
     /**
-     * @description Secures user profiles. Users can only read their own profile,
-     *              and can only create a profile for themselves.
+     * @description Secures user profiles.
+     * @allow (get, list): Admins can read any user profile.
+     * @allow (get): A user can read their own profile.
+     * @allow (create): Only admins can create new user profiles.
+     * @allow (update): Admins can update any profile. Users can update their own name.
      */
     match /users/{userId} {
-      allow read, update, delete: if request.auth.uid == userId;
-      allow create: if request.auth.uid == userId;
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list, create: if isAdmin();
+      allow update: if isAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
     }
-
 
     /**
      * @description Secures the top-level 'orders' collection.
-     * @allow (list, get) A user can only read orders they created.
-     *        Client query MUST be: `query(collection('orders'), where('createdBy', '==', user.uid))`
-     * @allow (create) A user creating an order where `createdBy` is their own UID.
-     * @allow (update) The owner can update an order, but CANNOT change `payoutStatus` or `createdBy`.
      */
     match /orders/{orderId} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwnerOfExistingResource() || isAdmin();
       allow create: if isCreatingOwnResource();
-      allow update: if isOwner() && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
+      allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['payoutStatus', 'createdBy']);
     }
 
     /**
      * @description Secures the top-level 'capital' collection.
-     * @allow (list, get) A user can only read capital entries they created.
-     *        Client query MUST be: `query(collection('capital'), where('createdBy', '==', user.uid))`
-     * @allow (create) A user creating a capital entry where `createdBy` is their own UID.
-     * @allow (update) The owner can update an entry, but CANNOT change `createdBy`.
      */
     match /capital/{capitalId} {
-      allow read, delete: if isOwner();
+      allow read, delete: if isOwnerOfExistingResource() || isAdmin();
       allow create: if isCreatingOwnResource();
-      allow update: if isOwner() && areImmutableFieldsUnchanged(['createdBy']);
+      allow update: if (isOwnerOfExistingResource() || isAdmin()) && areImmutableFieldsUnchanged(['createdBy']);
     }
   }
 }

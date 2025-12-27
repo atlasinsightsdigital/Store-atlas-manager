@@ -21,8 +21,14 @@
         },
         "role": {
           "type": "string",
-          "description": "The user's role in the system (e.g., 'admin').",
-          "default": "user"
+          "description": "The user's role in the system.",
+          "enum": ["admin", "staff"],
+          "default": "staff"
+        },
+        "active": {
+            "type": "boolean",
+            "description": "Whether the user account is active or disabled (soft delete).",
+            "default": true
         },
         "createdAt": {
           "type": "string",
@@ -30,7 +36,7 @@
           "description": "Timestamp when the user profile was created."
         }
       },
-      "required": ["id", "email", "createdAt"]
+      "required": ["id", "email", "createdAt", "role", "active"]
     },
     "Order": {
       "$schema": "http://json-schema.org/draft-07/schema#",
