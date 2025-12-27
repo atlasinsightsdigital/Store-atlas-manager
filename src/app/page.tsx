@@ -22,11 +22,12 @@ export default function Home() {
   const { isAdmin, isSuperAdmin } = useAdmin();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [isUserLoading, user, router]);
+  // This effect is now handled globally by the FirebaseProvider
+  // useEffect(() => {
+  //   if (!isUserLoading && !user) {
+  //     router.push('/login');
+  //   }
+  // }, [isUserLoading, user, router]);
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;

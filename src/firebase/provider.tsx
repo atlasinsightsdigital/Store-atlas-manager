@@ -2,10 +2,12 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore } from 'firebase/firestore';
-import { Auth, User, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import { Firestore, doc, getDoc } from 'firebase/firestore';
+import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 import { usePathname, useRouter } from 'next/navigation';
+import type { UserProfile } from '@/components/users/users-table';
+
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -73,28 +75,60 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
-    if (!auth) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+    if (!auth || !firestore) {
+      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth or Firestore service not provided.") });
       return;
     }
-
-    setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
-
+  
+    setUserAuthState({ user: null, isUserLoading: true, userError: null });
+  
     const unsubscribe = onAuthStateChanged(
       auth,
-      (firebaseUser) => { // Auth state determined
-        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-         if (!firebaseUser && pathname !== '/login') {
-            router.push('/login');
+      async (firebaseUser) => {
+        if (firebaseUser) {
+          // User is authenticated with Firebase Auth, now verify against Firestore.
+          const userProfileRef = doc(firestore, 'users', firebaseUser.uid);
+          try {
+            const userProfileSnap = await getDoc(userProfileRef);
+            if (userProfileSnap.exists() && userProfileSnap.data().active) {
+              // User has an active profile, proceed.
+              setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+            } else {
+              // Profile doesn't exist or is inactive, sign out.
+              await auth.signOut();
+              setUserAuthState({ user: null, isUserLoading: false, userError: null });
+              if (pathname !== '/login') {
+                router.replace('/login');
+              }
+            }
+          } catch (error) {
+            // Error fetching profile, treat as unauthorized.
+            console.error("FirebaseProvider: Error fetching user profile:", error);
+            await auth.signOut();
+            setUserAuthState({ user: null, isUserLoading: false, userError: error as Error });
+            if (pathname !== '/login') {
+              router.replace('/login');
+            }
+          }
+        } else {
+          // No user is authenticated.
+          setUserAuthState({ user: null, isUserLoading: false, userError: null });
+          if (pathname !== '/login') {
+            router.replace('/login');
+          }
         }
       },
-      (error) => { // Auth listener error
+      (error) => {
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
         setUserAuthState({ user: null, isUserLoading: false, userError: error });
+        if (pathname !== '/login') {
+            router.replace('/login');
+        }
       }
     );
-    return () => unsubscribe(); // Cleanup
-  }, [auth, pathname, router]);
+  
+    return () => unsubscribe();
+  }, [auth, firestore, pathname, router]);
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
