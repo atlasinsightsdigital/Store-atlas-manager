@@ -38,6 +38,7 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
+      // This function now safely checks role AFTER initial read access is granted
       return isSignedIn() && getUserRole(request.auth.uid) == 'superadmin';
     }
 
@@ -85,12 +86,12 @@ service cloud.firestore {
 
     /**
      * @description Secures user profiles.
-     * @allow (get): A user can read their own profile.
-     * @allow (list, write): Only Super Admins can manage user profiles.
+     * @allow (get): A user can read their own profile. Superadmins can read any profile.
+     * @allow (list, write): Only Super Admins can list and create user profiles.
      * @allow (update): Super Admins can update any profile. A user can update their own name.
      */
     match /users/{userId} {
-      allow get: if request.auth.uid == userId || isSuperAdmin();
+      allow get: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
       allow list, write: if isSuperAdmin();
       allow update: if isSuperAdmin() || (request.auth.uid == userId && areImmutableFieldsUnchanged(['email', 'role', 'createdAt', 'active']));
     }
