@@ -26,29 +26,25 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
     return doc(firestore, 'users', user.uid);
   }, [user, firestore]);
 
-  const { data: userProfile, isLoading: isProfileLoading, error } = useDoc<UserProfile>(userProfileRef);
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+  
+  const isCheckingAdmin = isUserLoading || isProfileLoading;
 
   useEffect(() => {
-    const loading = isUserLoading || isProfileLoading;
-    setIsCheckingAdmin(loading);
-    if (!loading) {
-      if (error || !userProfile) {
-        setIsAdmin(false);
-        setIsSuperAdmin(false);
-        return;
-      }
-      
+    if (!isCheckingAdmin && userProfile) {
       const isSuper = userProfile.role === 'superadmin' && userProfile.active === true;
       const isAdminUser = (userProfile.role === 'admin' && userProfile.active === true) || isSuper;
-      
       setIsAdmin(isAdminUser);
       setIsSuperAdmin(isSuper);
+    } else if (!isCheckingAdmin && !userProfile) {
+      // If loading is finished and there's no profile, they are not an admin.
+      setIsAdmin(false);
+      setIsSuperAdmin(false);
     }
-  }, [isUserLoading, isProfileLoading, userProfile, error]);
+  }, [isCheckingAdmin, userProfile]);
 
   return (
     <AdminContext.Provider value={{ isAdmin, isSuperAdmin, isCheckingAdmin }}>
