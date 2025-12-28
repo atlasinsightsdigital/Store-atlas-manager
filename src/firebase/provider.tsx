@@ -144,6 +144,17 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     };
   }, [firebaseApp, firestore, auth, userAuthState]);
 
+  // While checking auth state, show a generic loading screen.
+  // This prevents child components from rendering with a null user and firing off queries prematurely.
+  if (contextValue.isUserLoading && pathname !== '/login') {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+
   return (
     <FirebaseContext.Provider value={contextValue}>
       <FirebaseErrorListener />
