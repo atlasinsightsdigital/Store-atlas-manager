@@ -90,25 +90,16 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           const userProfileRef = doc(firestore, 'users', firebaseUser.uid);
           try {
             const userProfileSnap = await getDoc(userProfileRef);
-            if (userProfileSnap.exists() && userProfileSnap.data().active) {
-              // User has an active profile, proceed.
-              setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-            } else {
-              // Profile doesn't exist or is inactive, sign out.
-              await auth.signOut();
-              setUserAuthState({ user: null, isUserLoading: false, userError: null });
-              if (pathname !== '/login') {
-                router.replace('/login');
-              }
-            }
+            // We now allow users to proceed even if their profile doesn't exist or is inactive.
+            // The AdminProvider will handle role-based access control.
+            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+
           } catch (error) {
-            // Error fetching profile, treat as unauthorized.
+            // Error fetching profile can happen with restrictive rules.
+            // We will log the error but still let the user in.
+            // The app's behavior will then be determined by what data it can fetch.
             console.error("FirebaseProvider: Error fetching user profile:", error);
-            await auth.signOut();
-            setUserAuthState({ user: null, isUserLoading: false, userError: error as Error });
-            if (pathname !== '/login') {
-              router.replace('/login');
-            }
+            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: error as Error });
           }
         } else {
           // No user is authenticated.
