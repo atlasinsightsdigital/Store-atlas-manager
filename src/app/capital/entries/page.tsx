@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -21,9 +22,9 @@ export default function CapitalEntriesPage() {
   const sortedEntries = useMemo(() => {
     if (!capitalEntries) return [];
     // Firestore Timestamps can be converted to dates
-    return capitalEntries.sort((a, b) => {
-        const dateA = a.createdAt.toDate().getTime();
-        const dateB = b.createdAt.toDate().getTime();
+    return [...capitalEntries].sort((a, b) => {
+        const dateA = a.createdAt?.toDate?.().getTime() ?? 0;
+        const dateB = b.createdAt?.toDate?.().getTime() ?? 0;
         return dateB - dateA;
     });
   }, [capitalEntries]);
