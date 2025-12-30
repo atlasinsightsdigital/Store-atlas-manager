@@ -1,7 +1,7 @@
 'use server';
 
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth, EmailAuthProvider } from 'firebase-admin/auth';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { initializeAdminApp } from '@/firebase/admin-config';
 
 // Initialize Firebase Admin SDK
@@ -12,14 +12,19 @@ const db = getFirestore(adminApp);
 interface CreateUserPayload {
     name: string;
     email: string;
-    role: 'admin' | 'staff';
+    role: 'admin' | 'staff' | 'superadmin';
     password?: string;
 }
 
 interface UpdateUserPayload {
     userId: string;
     name?: string;
-    role?: 'admin' | 'staff';
+    role?: 'admin' | 'staff' | 'superadmin';
+}
+
+interface UpdatePasswordPayload {
+    currentPassword?: string;
+    newPassword?: string;
 }
 
 
@@ -44,7 +49,7 @@ export async function createUser(payload: CreateUserPayload) {
       email,
       role,
       active: true,
-      createdAt: new Date().toISOString(),
+      createdAt: Timestamp.now(),
     };
     await db.collection('users').doc(userRecord.uid).set(userProfile);
 
@@ -74,6 +79,17 @@ export async function updateUser(payload: UpdateUserPayload) {
     throw new Error(error.message || 'Failed to update user.');
   }
 }
+
+export async function updateUserPassword(payload: UpdatePasswordPayload) {
+    const { currentPassword, newPassword } = payload;
+    // This is a server-side function, so we need a way to get the user
+    // This is not possible in a simple server action without the user's ID token
+    // This function needs to be re-architected to be called from the client
+    // with an ID token, or this needs to be a client-side only operation.
+    // For now, this will fail.
+    throw new Error('Password update from server action is not implemented securely. Please implement on client.');
+}
+
 
 export async function disableUser({ userId }: { userId: string }) {
   try {

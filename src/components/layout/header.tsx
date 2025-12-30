@@ -23,6 +23,7 @@ export function Header() {
   const { user } = useUser();
   const isHomePage = pathname === '/';
   const isLoginPage = pathname === '/login';
+  const isSettingsPage = pathname === '/settings';
   const isCapitalSubPage = pathname.startsWith('/capital/');
   const isOrdersSubPage = pathname.startsWith('/orders/');
 
@@ -32,6 +33,8 @@ export function Header() {
     backLink = '/capital';
   } else if (isOrdersSubPage) {
     backLink = '/orders';
+  } else if (isSettingsPage) {
+    backLink = '/';
   }
 
   const handleLogout = async () => {
@@ -107,8 +110,16 @@ export function Header() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Edit Info</DropdownMenuItem>
-              <DropdownMenuItem>Manage Password</DropdownMenuItem>
+              <Link href="/settings">
+                <DropdownMenuItem>
+                    Edit Info
+                </DropdownMenuItem>
+              </Link>
+              <Link href="/settings">
+                <DropdownMenuItem>
+                    Manage Password
+                </DropdownMenuItem>
+              </Link>
               <DropdownMenuSeparator />
                <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
