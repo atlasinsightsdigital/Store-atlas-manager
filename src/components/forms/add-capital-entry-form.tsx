@@ -53,8 +53,8 @@ const sourceOptions = {
     { value: 'Personal Investment', label: 'Personal Investment' },
   ],
   Withdrawal: [
-    { value: 'Loan', label: 'Loan' },
-    { value: 'Other', label: 'Other' },
+    { value: 'Withdrawal', label: 'Withdrawal' },
+    { value: 'Investment', label: 'Investment' },
   ],
 };
 
