@@ -8,7 +8,7 @@ import {
   updatePassword as firebaseUpdatePassword,
   type Auth,
 } from 'firebase/auth';
-import { doc, updateDoc, type Firestore } from 'firebase/firestore';
+import { doc, setDoc, type Firestore } from 'firebase/firestore';
 
 interface UpdateUserPayload {
   firestore: Firestore;
@@ -38,7 +38,8 @@ export async function updateUser(payload: UpdateUserPayload) {
 
     // Update Firestore user profile
     const userRef = doc(firestore, 'users', userId);
-    await updateDoc(userRef, { name });
+    // Use setDoc with merge to create or update the document
+    await setDoc(userRef, { name }, { merge: true });
 
     return { success: true };
   } catch (error: any) {
