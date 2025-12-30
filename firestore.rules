@@ -4,8 +4,8 @@
  *
  * @description
  * This ruleset enforces a strict user-ownership model for a financial tracking
- * application. It ensures that users can only access their own order and capital
- * data, providing strong data privacy and security.
+ * application. It ensures that users can only access their own profile, order,
+ * and capital data, providing strong data privacy and security.
  *
  * Core Philosophy:
  * The security model is built on the principle of "path-based ownership." All user-
@@ -13,7 +13,7 @@
  * This approach guarantees that a user can never access another user's data.
  *
  * Data Structure:
- * The data is organized hierarchically to enforce user-specific access:
+ * - /users/{userId}: Stores the user's own profile information.
  * - /users/{userId}/orders/{orderId}: Contains all orders for a specific user.
  * - /users/{userId}/capital/{capitalId}: Contains all capital transactions for a user.
  *
@@ -26,17 +26,6 @@
  * - Immutable Fields: Critical relational fields (like 'createdBy') and
  *   system-managed fields (like 'payoutStatus') are made immutable after creation
  *   to ensure data integrity and prevent unauthorized client-side changes.
- *
- * Denormalization for Authorization:
- * The entire data structure is a form of structural denormalization. By placing
- * all user data under a user-specific path (`/users/{userId}`), authorization
- * checks become simple, fast, and highly performant. There is no need for costly
- * `get()` calls to other documents to verify ownership.
- *
- * Structural Segregation:
- * Private user data (orders, capital) is segregated into dedicated subcollections
- * under the user's path. This is a secure and performant pattern that prevents
- * data leakage between users and simplifies list queries.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -73,7 +62,7 @@ service cloud.firestore {
 
     /**
      * Validates an incoming Capital document on creation.
-     * Ensures the creatorId is correctly set to the authenticated user.
+     * Ensures the createdBy field is correctly set to the authenticated user.
      * @param userId The user ID from the path, used for ownership check.
      */
     function isValidCapitalCreate(userId) {
@@ -102,44 +91,34 @@ service cloud.firestore {
     // Collection Rules
     // -------------------------------------------------------------------------
 
-    /**
-     * @description Secures the 'orders' subcollection. Only the user specified
-     *              in the path ({userId}) can access these documents.
-     * @path /users/{userId}/orders/{orderId}
-     * @allow (create) An authenticated user creating an order in their own path.
-     *        auth.uid: "user_abc", path: /users/user_abc/orders/order_123
-     * @deny (get) A user trying to read another user's order.
-     *       auth.uid: "user_xyz", path: /users/user_abc/orders/order_123
-     * @principle Restricts access to a user's own data tree.
-     */
-    match /users/{userId}/orders/{orderId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId) && isImmutableOrderFieldOnUpdate();
-      allow delete: if isExistingOwner(userId);
-    }
+    match /users/{userId} {
+      /**
+       * @description Secures the user's own profile document.
+       * @allow (get, create, update) A user can manage their own profile.
+       * @deny (delete) Users cannot delete their own profile document.
+       */
+      allow get, create, update: if isOwner(userId);
+      allow delete: if false;
 
-    /**
-     * @description Secures the 'capital' subcollection. Only the user specified
-     *              in the path ({userId}) can access these documents.
-     * @path /users/{userId}/capital/{capitalId}
-     * @allow (create) An authenticated user creating a capital entry in their own path
-     *        with 'createdBy' field matching their UID.
-     *        auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
-     *        data: { createdBy: "user_abc", ... }
-     * @deny (create) A user creating a capital entry but trying to assign it to
-     *       someone else.
-     *       auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
-     *       data: { createdBy: "user_xyz", ... }
-     * @principle Enforces document ownership for writes and validates relational integrity.
-     */
-    match /users/{userId}/capital/{capitalId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isValidCapitalCreate(userId);
-      allow update: if isExistingOwner(userId) && isImmutableCapitalFieldOnUpdate();
-      allow delete: if isExistingOwner(userId);
+      /**
+       * @description Secures the 'orders' subcollection.
+       */
+      match /orders/{orderId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId) && isImmutableOrderFieldOnUpdate();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Secures the 'capital' subcollection.
+       */
+      match /capital/{capitalId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isValidCapitalCreate(userId);
+        allow update: if isExistingOwner(userId) && isImmutableCapitalFieldOnUpdate();
+        allow delete: if isExistingOwner(userId);
+      }
     }
   }
 }
