@@ -2,11 +2,14 @@
 
 import { generateFinancialSummary } from '@/ai/flows/generate-financial-summary';
 import type { GenerateFinancialSummaryInput } from '@/ai/flows/generate-financial-summary';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 import { initializeAdminApp } from '@/firebase/admin-config';
 import { Timestamp } from 'firebase-admin/firestore';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+import { doc, updateDoc, type Firestore } from 'firebase/firestore';
 
-const db = getFirestore(initializeAdminApp());
+
+const db = getAdminFirestore(initializeAdminApp());
 
 export async function getFinancialSummaryAction(
   input: GenerateFinancialSummaryInput
@@ -69,4 +72,101 @@ export async function seedDatabaseAction(userId: string) {
         console.error('Error seeding database:', error);
         return { success: false, error: 'Failed to seed database.' };
     }
+}
+
+
+// --- User Management Server Actions ---
+
+let adminApp;
+try {
+  adminApp = initializeAdminApp();
+} catch (e) {
+  console.warn("Firebase Admin SDK not initialized. Server-side admin features will not work.");
+}
+
+
+interface CreateUserPayload {
+    name: string;
+    email: string;
+    role: 'admin' | 'staff' | 'superadmin';
+    password?: string;
+}
+
+export async function createUser(payload: CreateUserPayload) {
+  if (!adminApp) throw new Error("Admin SDK not available.");
+  const auth = getAdminAuth(adminApp);
+  const db = getAdminFirestore(adminApp);
+
+  const { email, password, name, role } = payload;
+  
+  if (!password) {
+    throw new Error('Password is required to create a user.');
+  }
+
+  try {
+    const userRecord = await auth.createUser({
+      email,
+      password,
+      displayName: name,
+      emailVerified: true,
+    });
+
+    const userProfile = {
+      name,
+      email,
+      role,
+      active: true,
+      createdAt: Timestamp.now(),
+    };
+    await db.collection('users').doc(userRecord.uid).set(userProfile);
+
+    return { uid: userRecord.uid, ...userProfile };
+  } catch (error: any) {
+    console.error('Error creating user:', error);
+    throw new Error(error.message || 'Failed to create user.');
+  }
+}
+
+interface UpdateUserAdminPayload {
+    userId: string;
+    name?: string;
+    role?: 'admin' | 'staff' | 'superadmin';
+}
+
+
+export async function updateUser(payload: UpdateUserAdminPayload) {
+    if (!adminApp) throw new Error("Admin SDK not available.");
+    const db = getAdminFirestore(adminApp);
+    const { userId, ...updateData } = payload;
+    
+    if (Object.keys(updateData).length === 0) {
+        return { success: true, message: 'No changes provided.' };
+    }
+
+    try {
+        const userRef = db.collection('users').doc(userId);
+        await userRef.update(updateData);
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error updating user from admin:', error);
+        throw new Error(error.message || 'Failed to update user.');
+    }
+}
+
+
+export async function disableUser({ userId }: { userId: string }) {
+  if (!adminApp) throw new Error("Admin SDK not available.");
+  const auth = getAdminAuth(adminApp);
+  const db = getAdminFirestore(adminApp);
+  try {
+    const userRef = db.collection('users').doc(userId);
+    await userRef.update({ active: false });
+
+    await auth.updateUser(userId, { disabled: true });
+
+    return { success: true };
+  } catch (error: any) {
+    console.error('Error disabling user:', error);
+    throw new Error(error.message || 'Failed to disable user.');
+  }
 }

@@ -16,7 +16,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { UserForm } from '@/components/forms/user-form';
-import { createUser, updateUser, disableUser } from '@/firebase/services/users';
+import { createUser, updateUser, disableUser } from '@/app/actions';
 import { useAdmin } from '@/components/providers/admin-provider';
 import { useRouter } from 'next/navigation';
 
