@@ -4,20 +4,21 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { UpdateProfileForm } from '@/components/forms/update-profile-form';
 import { UpdatePasswordForm } from '@/components/forms/update-password-form';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useAuth } from '@/firebase';
 import { updateUser, updateUserPassword } from '@/firebase/services/users';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 
 export default function SettingsPage() {
   const { user } = useUser();
+  const firestore = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
 
   const handleUpdateProfile = async (data: { name: string }) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     try {
-      await updateUser({ userId: user.uid, name: data.name });
+      await updateUser({ firestore, userId: user.uid, name: data.name });
       toast({
         title: 'Success!',
         description: 'Your profile has been updated.',
@@ -33,9 +34,10 @@ export default function SettingsPage() {
   };
 
   const handleUpdatePassword = async (data: { currentPassword?: string; newPassword?: string; }) => {
-     if (!user) return;
+     if (!user || !auth) return;
     try {
       await updateUserPassword({
+          auth: auth,
           currentPassword: data.currentPassword!,
           newPassword: data.newPassword!
       });
