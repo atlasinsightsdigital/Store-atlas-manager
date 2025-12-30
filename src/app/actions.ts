@@ -2,14 +2,26 @@
 
 import { generateFinancialSummary } from '@/ai/flows/generate-financial-summary';
 import type { GenerateFinancialSummaryInput } from '@/ai/flows/generate-financial-summary';
-import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
+import { getFirestore as getAdminFirestore, Timestamp } from 'firebase-admin/firestore';
 import { initializeAdminApp } from '@/firebase/admin-config';
-import { Timestamp } from 'firebase-admin/firestore';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
-import { doc, updateDoc, type Firestore } from 'firebase/firestore';
+import type { App } from 'firebase-admin/app';
 
+// --- Lazy Initialization for Firebase Admin ---
+let adminApp: App | undefined;
+function getAdminApp() {
+  if (adminApp) {
+    return adminApp;
+  }
+  try {
+    adminApp = initializeAdminApp();
+    return adminApp;
+  } catch (e: any) {
+    console.warn("Firebase Admin SDK not initialized. Server-side admin features will not work.", e.message);
+    return undefined;
+  }
+}
 
-const db = getAdminFirestore(initializeAdminApp());
 
 export async function getFinancialSummaryAction(
   input: GenerateFinancialSummaryInput
@@ -24,6 +36,12 @@ export async function getFinancialSummaryAction(
 }
 
 export async function seedDatabaseAction(userId: string) {
+    const app = getAdminApp();
+    if (!app) {
+        return { success: false, error: 'Firebase Admin SDK is not configured on the server.' };
+    }
+    const db = getAdminFirestore(app);
+
     if (!userId) {
         return { success: false, error: 'User not authenticated' };
     }
@@ -77,14 +95,6 @@ export async function seedDatabaseAction(userId: string) {
 
 // --- User Management Server Actions ---
 
-let adminApp;
-try {
-  adminApp = initializeAdminApp();
-} catch (e) {
-  console.warn("Firebase Admin SDK not initialized. Server-side admin features will not work.");
-}
-
-
 interface CreateUserPayload {
     name: string;
     email: string;
@@ -93,9 +103,10 @@ interface CreateUserPayload {
 }
 
 export async function createUser(payload: CreateUserPayload) {
-  if (!adminApp) throw new Error("Admin SDK not available.");
-  const auth = getAdminAuth(adminApp);
-  const db = getAdminFirestore(adminApp);
+  const app = getAdminApp();
+  if (!app) throw new Error("Admin SDK not available.");
+  const auth = getAdminAuth(app);
+  const db = getAdminFirestore(app);
 
   const { email, password, name, role } = payload;
   
@@ -135,8 +146,9 @@ interface UpdateUserAdminPayload {
 
 
 export async function updateUser(payload: UpdateUserAdminPayload) {
-    if (!adminApp) throw new Error("Admin SDK not available.");
-    const db = getAdminFirestore(adminApp);
+    const app = getAdminApp();
+    if (!app) throw new Error("Admin SDK not available.");
+    const db = getAdminFirestore(app);
     const { userId, ...updateData } = payload;
     
     if (Object.keys(updateData).length === 0) {
@@ -155,9 +167,10 @@ export async function updateUser(payload: UpdateUserAdminPayload) {
 
 
 export async function disableUser({ userId }: { userId: string }) {
-  if (!adminApp) throw new Error("Admin SDK not available.");
-  const auth = getAdminAuth(adminApp);
-  const db = getAdminFirestore(adminApp);
+  const app = getAdminApp();
+  if (!app) throw new Error("Admin SDK not available.");
+  const auth = getAdminAuth(app);
+  const db = getAdminFirestore(app);
   try {
     const userRef = db.collection('users').doc(userId);
     await userRef.update({ active: false });
