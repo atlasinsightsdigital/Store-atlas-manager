@@ -8,7 +8,7 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { ActionButtonCard } from '@/components/dashboard/action-button-card';
 import { Wallet, Receipt, BarChart, ShoppingBag, BookOpen, Users } from 'lucide-react';
 import Link from 'next/link';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import type { Order } from '@/components/orders/orders-table';
 import type { CapitalEntry } from '@/components/capital/capital-entries-table';
@@ -23,21 +23,14 @@ export default function Home() {
   const { isAdmin, isSuperAdmin } = useAdmin();
   const router = useRouter();
 
-  // This effect is now handled globally by the FirebaseProvider
-  // useEffect(() => {
-  //   if (!isUserLoading && !user) {
-  //     router.push('/login');
-  //   }
-  // }, [isUserLoading, user, router]);
-
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'orders'), where('createdBy', '==', user.uid));
+    return query(collection(firestore, 'users', user.uid, 'orders'));
   }, [firestore, user]);
 
   const capitalQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'capital'), where('createdBy', '==', user.uid));
+    return query(collection(firestore, 'users', user.uid, 'capital'));
   }, [firestore, user]);
 
   const { data: orders, isLoading: areOrdersLoading } = useCollection<Order>(ordersQuery);

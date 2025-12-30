@@ -36,7 +36,7 @@ export async function seedDatabaseAction(userId: string) {
     ];
 
     ordersData.forEach(order => {
-        const orderRef = db.collection('orders').doc();
+        const orderRef = db.collection('users').doc(userId).collection('orders').doc();
         batch.set(orderRef, {
             ...order,
             createdBy: userId,
@@ -54,7 +54,7 @@ export async function seedDatabaseAction(userId: string) {
     ];
 
     capitalData.forEach(capital => {
-        const capitalRef = db.collection('capital').doc();
+        const capitalRef = db.collection('users').doc(userId).collection('capital').doc();
         batch.set(capitalRef, {
             ...capital,
             createdBy: userId,

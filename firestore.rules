@@ -1,8 +1,145 @@
+/**
+ * @fileoverview Firestore Security Rules
+ * @author aifirebase.com
+ *
+ * @description
+ * This ruleset enforces a strict user-ownership model for a financial tracking
+ * application. It ensures that users can only access their own order and capital
+ * data, providing strong data privacy and security.
+ *
+ * Core Philosophy:
+ * The security model is built on the principle of "path-based ownership." All user-
+ * specific data is stored in subcollections under a unique user document path.
+ * This approach guarantees that a user can never access another user's data.
+ *
+ * Data Structure:
+ * The data is organized hierarchically to enforce user-specific access:
+ * - /users/{userId}/orders/{orderId}: Contains all orders for a specific user.
+ * - /users/{userId}/capital/{capitalId}: Contains all capital transactions for a user.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All read and write operations are gated by a check that
+ *   verifies the authenticated user's ID matches the {userId} in the path.
+ * - No User Listing: The rules implicitly disallow listing the top-level
+ *   /users collection, protecting user privacy.
+ * - Default Deny: Any path or operation not explicitly allowed is denied by default.
+ * - Immutable Fields: Critical relational fields (like 'createdBy') and
+ *   system-managed fields (like 'payoutStatus') are made immutable after creation
+ *   to ensure data integrity and prevent unauthorized client-side changes.
+ *
+ * Denormalization for Authorization:
+ * The entire data structure is a form of structural denormalization. By placing
+ * all user data under a user-specific path (`/users/{userId}`), authorization
+ * checks become simple, fast, and highly performant. There is no need for costly
+ * `get()` calls to other documents to verify ownership.
+ *
+ * Structural Segregation:
+ * Private user data (orders, capital) is segregated into dedicated subcollections
+ * under the user's path. This is a secure and performant pattern that prevents
+ * data leakage between users and simplifies list queries.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the core function for enforcing user ownership.
+     * @param userId The user ID to check against the authenticated user's UID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the user is the owner and the document already exists.
+     * Crucial for preventing modification of non-existent documents.
+     * @param userId The user ID to check for ownership.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates an incoming Capital document on creation.
+     * Ensures the creatorId is correctly set to the authenticated user.
+     * @param userId The user ID from the path, used for ownership check.
+     */
+    function isValidCapitalCreate(userId) {
+      let isCreator = request.resource.data.createdBy == request.auth.uid;
+      return isOwner(userId) && isCreator;
+    }
+
+    /**
+     * Enforces immutability for critical fields on Capital document updates.
+     * Prevents changing the original creator of the record.
+     */
+    function isImmutableCapitalFieldOnUpdate() {
+      return request.resource.data.createdBy == resource.data.createdBy;
+    }
+
+    /**
+     * Enforces immutability for critical fields on Order document updates.
+     * Prevents client-side changes to the system-managed payoutStatus field.
+     */
+    function isImmutableOrderFieldOnUpdate() {
+      return request.resource.data.payoutStatus == resource.data.payoutStatus;
+    }
+
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Secures the 'orders' subcollection. Only the user specified
+     *              in the path ({userId}) can access these documents.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (create) An authenticated user creating an order in their own path.
+     *        auth.uid: "user_abc", path: /users/user_abc/orders/order_123
+     * @deny (get) A user trying to read another user's order.
+     *       auth.uid: "user_xyz", path: /users/user_abc/orders/order_123
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && isImmutableOrderFieldOnUpdate();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the 'capital' subcollection. Only the user specified
+     *              in the path ({userId}) can access these documents.
+     * @path /users/{userId}/capital/{capitalId}
+     * @allow (create) An authenticated user creating a capital entry in their own path
+     *        with 'createdBy' field matching their UID.
+     *        auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
+     *        data: { createdBy: "user_abc", ... }
+     * @deny (create) A user creating a capital entry but trying to assign it to
+     *       someone else.
+     *       auth.uid: "user_abc", path: /users/user_abc/capital/cap_123,
+     *       data: { createdBy: "user_xyz", ... }
+     * @principle Enforces document ownership for writes and validates relational integrity.
+     */
+    match /users/{userId}/capital/{capitalId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isValidCapitalCreate(userId);
+      allow update: if isExistingOwner(userId) && isImmutableCapitalFieldOnUpdate();
+      allow delete: if isExistingOwner(userId);
     }
   }
 }

@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { useFirestore, useUser, useMemoFirebase, useCollection } from '@/firebase';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -14,7 +14,7 @@ export default function CapitalEntriesPage() {
 
   const capitalQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'capital'), where('createdBy', '==', user.uid));
+    return query(collection(firestore, 'users', user.uid, 'capital'));
   }, [firestore, user]);
 
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);

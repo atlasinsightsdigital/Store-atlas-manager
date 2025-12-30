@@ -19,7 +19,7 @@ export async function addCapitalEntry(
     return runPayoutTransaction(db, userId, data.relatedOrderId, data);
   }
 
-  const capitalCollectionRef = collection(db, 'capital');
+  const capitalCollectionRef = collection(db, 'users', userId, 'capital');
   const capitalData = {
     ...data,
     type: data.type, // 'Deposit' or 'Withdrawal'
@@ -46,8 +46,8 @@ async function runPayoutTransaction(
   orderId: string,
   capitalData: any
 ) {
-  const orderRef = doc(db, 'orders', orderId);
-  const capitalCollectionRef = collection(db, 'capital');
+  const orderRef = doc(db, 'users', userId, 'orders', orderId);
+  const capitalCollectionRef = collection(db, 'users', userId, 'capital');
 
   try {
     await runTransaction(db, async (transaction) => {

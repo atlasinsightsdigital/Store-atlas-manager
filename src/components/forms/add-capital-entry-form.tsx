@@ -87,8 +87,7 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user || form.watch('source') !== 'Store Payout') return null;
     return query(
-      collection(firestore, 'orders'),
-      where('createdBy', '==', user.uid),
+      collection(firestore, 'users', user.uid, 'orders'),
       where('payoutStatus', '==', 'waiting')
     );
   }, [firestore, user, form.watch('source')]);

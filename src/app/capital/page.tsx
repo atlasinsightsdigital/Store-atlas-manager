@@ -32,7 +32,7 @@ export default function CapitalPage() {
   
   const capitalQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'capital'), where('createdBy', '==', user.uid));
+    return query(collection(firestore, 'users', user.uid, 'capital'));
   }, [firestore, user]);
 
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
@@ -44,8 +44,7 @@ export default function CapitalPage() {
   const todaysOrdersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
-        collection(firestore, 'orders'), 
-        where('createdBy', '==', user.uid),
+        collection(firestore, 'users', user.uid, 'orders'), 
         where('createdAt', '>=', startOfToday)
     );
   }, [firestore, user, startOfToday]);
