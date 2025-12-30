@@ -145,16 +145,16 @@ export default function CapitalPage() {
               <div className="col-span-1" onClick={() => handleOpenDialog('Deposit')}>
                 <DialogTrigger asChild>
                   <ActionButtonCard
-                    title="Add Income"
-                    icon={<Plus className="size-8 text-primary" />}
+                    title="Deposit"
+                    icon={<Plus className="size-8 text-green-600" />}
                   />
                 </DialogTrigger>
               </div>
               <div className="col-span-1" onClick={() => handleOpenDialog('Withdrawal')}>
                  <DialogTrigger asChild>
                   <ActionButtonCard
-                    title="Add Expense"
-                    icon={<Minus className="size-8 text-primary" />}
+                    title="Withdrawal"
+                    icon={<Minus className="size-8 text-red-600" />}
                   />
                 </DialogTrigger>
               </div>
