@@ -50,7 +50,8 @@ const formSchema = z.object({
 const sourceOptions = {
   Deposit: [
     { value: 'Store Payout', label: 'Store Payout' },
-    { value: 'Personal Investment', label: 'Personal Investment' },
+    { value: 'Deposit Investment', label: 'Deposit Investment' },
+    { value: 'Loan', label: 'Loan' },
   ],
   Withdrawal: [
     { value: 'Withdrawal', label: 'Withdrawal' },
