@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -24,14 +23,14 @@ export default function Home() {
   const router = useRouter();
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'users', user.uid, 'orders'));
-  }, [firestore, user]);
+  }, [firestore, user?.uid]);
 
   const capitalQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'users', user.uid, 'capital'));
-  }, [firestore, user]);
+  }, [firestore, user?.uid]);
 
   const { data: orders, isLoading: areOrdersLoading } = useCollection<Order>(ordersQuery);
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
@@ -48,7 +47,9 @@ export default function Home() {
 
   const totalOrders = useMemo(() => orders?.length ?? 0, [orders]);
   
-  if (isUserLoading || areOrdersLoading || isCapitalLoading || !user) {
+  const isLoading = isUserLoading || areOrdersLoading || isCapitalLoading;
+
+  if (isLoading || !user) {
     return (
       <div className="flex flex-col min-h-screen bg-background font-body">
         <Header />

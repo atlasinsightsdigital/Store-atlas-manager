@@ -86,12 +86,12 @@ export function AddCapitalEntryForm({ variant = 'Deposit', onSubmit, onCancel }:
   const [selectedOrder, setSelectedOrder] = React.useState<Order | null>(null);
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!firestore || !user || form.watch('source') !== 'Store Payout') return null;
+    if (!firestore || !user?.uid || form.watch('source') !== 'Store Payout') return null;
     return query(
       collection(firestore, 'users', user.uid, 'orders'),
       where('payoutStatus', '==', 'waiting')
     );
-  }, [firestore, user, form.watch('source')]);
+  }, [firestore, user?.uid, form.watch('source')]);
 
   const { data: waitingOrders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
 

@@ -23,9 +23,9 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const firestore = useFirestore();
   
   const userProfileRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!user?.uid || !firestore) return null;
     return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
+  }, [user?.uid, firestore]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
