@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -37,17 +38,19 @@ export default function CapitalPage() {
 
   const { data: capitalEntries, isLoading: isCapitalLoading } = useCollection<CapitalEntry>(capitalQuery);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const startOfToday = Timestamp.fromDate(today);
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return Timestamp.fromDate(d);
+  }, []);
 
   const todaysOrdersQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(
         collection(firestore, 'users', user.uid, 'orders'), 
-        where('createdAt', '>=', startOfToday)
+        where('createdAt', '>=', today)
     );
-  }, [firestore, user, startOfToday]);
+  }, [firestore, user, today]);
 
   const { data: todaysOrders, isLoading: areTodaysOrdersLoading } = useCollection<Order>(todaysOrdersQuery);
 
